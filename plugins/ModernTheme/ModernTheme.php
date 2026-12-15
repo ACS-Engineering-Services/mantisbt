@@ -27,25 +27,7 @@ class ModernThemePlugin extends MantisPlugin {
 	}
 
 	function hooks() {
-		return array(
-			'EVENT_LAYOUT_RESOURCES' => 'resources',
-			'EVENT_REPORT_BUG_FORM_TOP' => 'report_project',
-		);
-	}
-
-	/**
-	 * Report Issue: the form's project, for report_issue_form.js to show beside the tabs.
-	 * Printed inside the form's table; a script element is allowed there.
-	 * @param string  $p_event      Event name.
-	 * @param integer $p_project_id The project the issue is reported in (the cloned issue's, when cloning).
-	 */
-	function report_project( $p_event, $p_project_id ) {
-		$t_project = array(
-			'label' => lang_get( 'email_project' ),
-			'name' => project_get_field( $p_project_id, 'name' ),
-		);
-		# JSON_HEX_TAG: a project name cannot close the script tag
-		echo '<script type="application/json" id="mt-report-project">' . json_encode( $t_project, JSON_HEX_TAG ) . '</script>', "\n";
+		return array( 'EVENT_LAYOUT_RESOURCES' => 'resources' );
 	}
 
 	function resources() {

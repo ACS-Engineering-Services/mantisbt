@@ -112,21 +112,6 @@
 		} );
 		parent.insertBefore( tabs.element, next );
 		tabs.select( 0 );
-
-		// The project the issue goes to, top right beside the tabs (from ModernTheme.php)
-		var source = document.getElementById( 'mt-report-project' );
-		if( source ) {
-			var project = JSON.parse( source.textContent );
-			var tag = document.createElement( 'div' );
-			tag.className = 'mt-report-project';
-			var label = document.createElement( 'span' );
-			label.textContent = project.label + ':';
-			var name = document.createElement( 'strong' );
-			name.textContent = project.name;
-			tag.appendChild( label );
-			tag.appendChild( name );
-			tabs.bar.appendChild( tag );
-		}
 	}
 
 	if( document.readyState === 'loading' ) {
