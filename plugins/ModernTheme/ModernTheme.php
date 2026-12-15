@@ -26,6 +26,10 @@ class ModernThemePlugin extends MantisPlugin {
 		$t_version = filemtime( __DIR__ . '/files/theme.css' );
 		echo '<link rel="stylesheet" href="' . plugin_file( 'theme.css' ) . '&amp;v=' . $t_version . '" />', "\n";
 
+		# layout.js must come first: on My View it moves the timeline before the tabs script runs
+		$t_version = filemtime( __DIR__ . '/files/layout.js' );
+		echo '<script defer src="' . plugin_file( 'layout.js' ) . '&amp;v=' . $t_version . '"></script>', "\n";
+
 		if( basename( $_SERVER['SCRIPT_NAME'] ) == 'my_view_page.php' ) {
 			$t_version = filemtime( __DIR__ . '/files/my_view_tabs.js' );
 			echo '<script defer src="' . plugin_file( 'my_view_tabs.js' ) . '&amp;v=' . $t_version . '"></script>', "\n";

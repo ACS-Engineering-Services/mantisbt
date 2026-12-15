@@ -521,3 +521,250 @@
 		overflow-y: auto;
 	}
 }
+
+/* ---------- App shell: full-height sidebar + top bar in the content area ---------- */
+/* layout.js adds the toggle, page title and timeline button */
+
+:root {
+	--mt-sidebar-w: 220px;
+	--mt-sidebar-min-w: 43px; /* ACE's collapsed width, its hover menus depend on it */
+	--mt-topbar-h: 45px;
+}
+
+/* Sidebar rows: icon and label side by side instead of ACE's stacked "compact" style */
+:root #sidebar.compact:not(.menu-min) {
+	width: var(--mt-sidebar-w);
+}
+:root #sidebar.compact:not(.menu-min) .nav-list > li > a {
+	align-items: center;
+	display: flex;
+	gap: 10px;
+	height: 40px;
+	line-height: 40px;
+	padding: 0 14px;
+	text-align: left;
+}
+:root #sidebar.compact:not(.menu-min) .nav-list > li > a > .menu-icon {
+	display: inline-block;
+	font-size: 16px;
+	height: auto;
+	line-height: inherit;
+	text-align: center;
+	width: 20px;
+}
+:root #sidebar.compact .nav-list > li > a > .menu-text {
+	font-size: 14px;
+}
+/* Collapse lives in the top bar now */
+:root #sidebar-btn {
+	display: none;
+}
+/* Replaced by the top-bar toggle. Not display:none: ACE only uses phone mode while this has a size */
+:root #navbar #menu-toggler {
+	clip: rect(0 0 0 0);
+	height: 1px;
+	margin: 0;
+	opacity: 0;
+	overflow: hidden;
+	padding: 0;
+	pointer-events: none;
+	position: absolute;
+	width: 1px;
+}
+
+/* Top bar controls */
+:root .mt-sidebar-toggle {
+	align-items: center;
+	background: transparent;
+	border: 0;
+	border-radius: var(--mt-radius);
+	color: var(--mt-muted);
+	display: inline-flex;
+	float: left;
+	font-size: 16px;
+	height: 32px;
+	justify-content: center;
+	margin: 6px 4px 0 8px;
+	width: 32px;
+}
+:root .mt-sidebar-toggle:hover {
+	background: var(--mt-hover);
+	color: var(--mt-text-strong);
+}
+:root .mt-sidebar-toggle:focus-visible {
+	outline: 2px solid var(--mt-accent);
+	outline-offset: 1px;
+}
+:root .mt-page-title {
+	border-left: 1px solid var(--mt-border);
+	color: var(--mt-text-strong);
+	float: left;
+	font-size: 14px;
+	font-weight: 500;
+	line-height: 20px;
+	margin: 12px 0 0 6px;
+	max-width: 40vw;
+	overflow: hidden;
+	padding-left: 12px;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+/* Icon-only project, account and timeline buttons */
+:root #navbar .ace-nav > li > a.dropdown-toggle {
+	padding: 0 12px;
+}
+:root #dropdown_projects_menu > a {
+	font-size: 0;
+}
+:root #dropdown_projects_menu > a:before {
+	content: "\f07c"; /* fa-folder-open */
+	font-family: FontAwesome;
+	font-size: 17px;
+}
+:root #navbar .mt-account-toggle .user-info {
+	border: 0;
+	clip: rect(0 0 0 0);
+	height: 1px;
+	margin: -1px;
+	overflow: hidden;
+	padding: 0;
+	position: absolute;
+	width: 1px;
+}
+:root #navbar .mt-account-toggle > .fa-angle-down {
+	display: none;
+}
+:root #navbar .mt-account-toggle .ace-icon.white,
+:root #navbar .navbar-toggle-img .ace-icon.white {
+	color: var(--mt-text) !important;
+	font-size: 20px;
+}
+:root #navbar .mt-account-toggle .nav-user-photo {
+	border-radius: 50%;
+	height: 28px;
+	width: 28px;
+}
+:root .skin-3 #navbar .ace-nav > li > a > .ace-icon {
+	color: var(--mt-text);
+}
+:root .mt-nav-timeline > a .fa {
+	font-size: 18px;
+}
+
+/* Timeline dropdown */
+/* Pinned to the window so it never runs off screen; the top bar's 45px line height must not leak in */
+:root #navbar .mt-timeline-panel {
+	left: auto;
+	line-height: 1.5;
+	max-height: calc(100vh - var(--mt-topbar-h) - 16px);
+	max-width: calc(100vw - 16px);
+	overflow-y: auto;
+	padding: 0;
+	position: fixed;
+	right: 8px;
+	top: calc(var(--mt-topbar-h) + 4px);
+	width: 400px;
+}
+:root #navbar .mt-timeline-panel:before,
+:root #navbar .mt-timeline-panel:after {
+	display: none; /* ACE's caret arrow points at the wrong spot once pinned */
+}
+:root .mt-timeline-heading {
+	background: var(--mt-surface);
+	border-bottom: 1px solid var(--mt-border);
+	color: var(--mt-text-strong);
+	font-weight: 600;
+	padding: 10px 14px;
+	position: sticky;
+	top: 0;
+	z-index: 1;
+}
+:root .mt-timeline-panel .widget-toolbox {
+	border-radius: 0;
+}
+:root .mt-timeline-note {
+	color: var(--mt-faint);
+	margin: 0;
+	padding: 20px 14px;
+	text-align: center;
+}
+
+/* Desktop: sidebar from the top of the window, top bar only over the content */
+@media (min-width: 992px) {
+	:root .mt-shell #navbar {
+		left: var(--mt-sidebar-w);
+	}
+	:root .mt-shell:has(#sidebar.menu-min) #navbar {
+		left: var(--mt-sidebar-min-w);
+	}
+	:root .mt-shell #sidebar {
+		top: var(--mt-topbar-h);
+	}
+	/* ace-mantis.css pins this to 125px with !important */
+	:root .mt-shell #sidebar.compact:not(.menu-min) + .main-content {
+		margin-left: var(--mt-sidebar-w) !important;
+	}
+	:root .mt-shell #sidebar.menu-min + .main-content {
+		margin-left: var(--mt-sidebar-min-w) !important;
+	}
+	/* System name at the top of the sidebar (the brand link is moved there by position) */
+	:root .mt-shell #navbar .navbar-brand {
+		align-items: center;
+		background: var(--mt-surface);
+		border-bottom: 1px solid var(--mt-border);
+		border-right: 1px solid var(--mt-border);
+		display: flex;
+		gap: 10px;
+		height: var(--mt-topbar-h);
+		left: 0;
+		margin: 0;
+		padding: 0 12px;
+		position: fixed;
+		top: 0;
+		width: var(--mt-sidebar-w);
+	}
+	:root .mt-shell #navbar .navbar-brand:before {
+		align-items: center;
+		background: var(--mt-primary);
+		border-radius: 6px;
+		color: #fff;
+		content: "\f188"; /* fa-bug */
+		display: inline-flex;
+		flex-shrink: 0;
+		font-family: FontAwesome;
+		font-size: 14px;
+		height: 26px;
+		justify-content: center;
+		width: 26px;
+	}
+	:root .mt-shell:has(#sidebar.menu-min) #navbar .navbar-brand {
+		padding: 0 8px;
+		width: var(--mt-sidebar-min-w);
+	}
+	:root .mt-shell:has(#sidebar.menu-min) #navbar .navbar-brand > span {
+		display: none;
+	}
+	:root .mt-shell #navbar .navbar-brand > span {
+		font-size: 16px;
+	}
+}
+
+/* Phones and tablets: icon buttons always visible, no separate user-menu toggle */
+@media (max-width: 767px) {
+	:root .mt-shell #navbar-container {
+		align-items: flex-start;
+		display: flex;
+	}
+	/* Brand and the separate user-menu toggle: not needed, the icons below are always shown */
+	:root .mt-shell #navbar .navbar-header:not(.navbar-buttons) {
+		display: none;
+	}
+	:root .mt-shell #navbar .navbar-buttons.collapse {
+		border: 0;
+		display: block !important;
+		height: auto !important;
+		margin-left: auto !important; /* Bootstrap resets navbar-collapse margins on phones */
+		width: auto;
+	}
+}
