@@ -1142,3 +1142,15 @@
 		width: auto;
 	}
 }
+
+/* ---------- My View data tables (my_view_tabs.js builds them from the issue boxes) ---------- */
+
+:root .mt-dt-id,
+:root .mt-dt-icon-text,
+:root .mt-dt-nowrap {
+	white-space: nowrap;
+}
+:root .mt-dt-id .edit,
+:root .mt-dt-id .attachments {
+	margin-left: 6px;
+}

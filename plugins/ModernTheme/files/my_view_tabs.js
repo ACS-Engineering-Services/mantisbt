@@ -138,6 +138,94 @@
 		return markCurrent;
 	}
 
+	function text( node ) {
+		return node ? node.textContent.trim() : '';
+	}
+
+	function iconWithText( iconNode, label ) {
+		var span = document.createElement( 'span' );
+		span.className = 'mt-dt-icon-text';
+		if( iconNode ) {
+			span.appendChild( iconNode.cloneNode( true ) );
+		}
+		span.appendChild( document.createTextNode( ' ' + label ) );
+		return span;
+	}
+
+	/*
+	 * Swap a box's two-column issue list (ID cell and summary cell per issue) for a data
+	 * table with one column per detail, so each can be sorted, searched and filtered.
+	 */
+	function toDataTable( box, label ) {
+		var wrap = box.querySelector( '.table-responsive' );
+		var trs = wrap ? wrap.querySelectorAll( 'tr.my-buglist-bug' ) : [];
+		if( !trs.length ) {
+			return;
+		}
+		var rows = Array.prototype.map.call( trs, function( tr ) {
+			var idCell = tr.cells[0], sumCell = tr.cells[1];
+			var status = idCell.querySelector( '.fa-status-box' );
+			// shortcut: reads the priority icon's title; with $g_show_priority_text ON the column stays empty
+			var priority = idCell.querySelector( ':scope > i[title]:not(.fa-status-box):not(.fa-lock)' );
+			var link = sumCell.querySelector( 'a' );
+			var spans = sumCell.querySelectorAll( ':scope > span' );
+			var project = spans.length && !spans[0].querySelector( 'a' ) ? text( spans[0] ).replace( /^\[|\]$/g, '' ) : '';
+			var small = sumCell.querySelectorAll( '.small' );
+
+			// ID cell keeps the issue link and the edit, attachment and private icons
+			var idTools = idCell.cloneNode( true );
+			Array.prototype.forEach.call(
+				idTools.querySelectorAll( 'br, .fa-status-box, :scope > i[title]:not(.fa-lock)' ),
+				function( node ) { node.remove(); }
+			);
+			return {
+				id: text( idCell.querySelector( 'a' ) ),
+				status: status ? status.title : '',
+				priority: priority ? priority.title : '',
+				summary: text( link ),
+				project: project,
+				category: text( small[0] ),
+				updated: text( small[1] ).replace( /^-\s*/, '' ),
+				recent: !!( small[1] && small[1].querySelector( 'strong' ) ),
+				nodes: { id: idTools, status: status, priority: priority, summary: link }
+			};
+		} );
+
+		var columns = [
+			{ key: 'id', label: 'ID', render: function( row ) {
+				var span = document.createElement( 'span' );
+				span.className = 'mt-dt-id';
+				Array.prototype.forEach.call( row.nodes.id.childNodes, function( node ) {
+					span.appendChild( node.cloneNode( true ) );
+				} );
+				return span;
+			} },
+			{ key: 'status', label: 'Status', filter: true, render: function( row ) {
+				return iconWithText( row.nodes.status, row.status );
+			} },
+			{ key: 'priority', label: 'Priority', filter: true, render: function( row ) {
+				return iconWithText( row.nodes.priority, row.priority );
+			} },
+			{ key: 'summary', label: 'Summary', render: function( row ) {
+				return row.nodes.summary ? row.nodes.summary.cloneNode( true ) : row.summary;
+			} },
+			{ key: 'category', label: 'Category', filter: true },
+			{ key: 'updated', label: 'Updated', render: function( row ) {
+				var node = document.createElement( row.recent ? 'strong' : 'span' );
+				node.className = 'mt-dt-nowrap';
+				node.textContent = row.updated;
+				return node;
+			} }
+		];
+		// Project column only when the list spans several projects
+		if( rows.some( function( row ) { return row.project; } ) ) {
+			columns.splice( 3, 0, { key: 'project', label: 'Project', filter: true } );
+		}
+
+		var table = window.MTComponents.dataTable( { label: label, columns: columns, rows: rows, pageSize: 10 } );
+		wrap.parentNode.replaceChild( table.element, wrap );
+	}
+
 	function totalFromBadge( box ) {
 		var badge = box.querySelector( '.widget-title .badge' );
 		var match = badge && badge.textContent.match( /\/\s*(\d+)/ );
@@ -189,6 +277,8 @@
 				if( table ) {
 					table.hidden = true;
 				}
+			} else if( C.dataTable ) {
+				toDataTable( box, label );
 			}
 
 			var actions = [];
