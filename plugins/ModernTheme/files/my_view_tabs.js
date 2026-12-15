@@ -12,14 +12,14 @@
 	var MAX_CARDS = 4;
 	var DEFAULT_CARDS = [ 'assigned', 'unassigned', 'resolved', 'recent_mod' ];
 
-	// Card labels for MantisBT's built-in boxes; other boxes fall back to their title
-	var CARD_LABEL = {
-		assigned: 'Assigned to me',
-		unassigned: 'Unassigned',
-		reported: 'Reported by me',
-		resolved: 'Resolved',
-		recent_mod: 'Recently modified',
-		monitored: 'Monitored by me'
+	// Card text for MantisBT's built-in boxes; other boxes fall back to their title
+	var CARD_TEXT = {
+		assigned: [ 'Assigned to me', 'Assigned to you, not yet resolved' ],
+		unassigned: [ 'Unassigned', 'Open issues nobody is assigned to' ],
+		reported: [ 'Reported by me', 'Issues you reported, not closed' ],
+		resolved: [ 'Resolved', 'Resolved, not yet closed' ],
+		recent_mod: [ 'Recently modified', 'Changed in the last 30 days' ],
+		monitored: [ 'Monitored by me', 'Issues you are watching' ]
 	};
 
 	function loadCardIds( available ) {
@@ -87,9 +87,11 @@
 				if( chosen.indexOf( id ) < 0 ) {
 					return;
 				}
+				var text = CARD_TEXT[id] || [ tabs[i].firstChild.textContent, '' ];
 				var card = window.MTComponents.dashboardCard( {
-					label: CARD_LABEL[id] || tabs[i].firstChild.textContent,
+					label: text[0],
 					value: counts[i] === null ? '–' : counts[i],
+					caption: text[1],
 					onClick: function() { select( i, false ); }
 				} );
 				card.setAttribute( 'aria-controls', id );
