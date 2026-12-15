@@ -1,0 +1,43 @@
+/* Card content component, see card_content.js for usage */
+
+.mt-card-content {
+	background: var(--mt-surface, #fff);
+	border: 1px solid var(--mt-border, #e4e4e7);
+	border-radius: var(--mt-radius-lg, 10px);
+	box-shadow: var(--mt-shadow, 0 1px 2px rgba(24, 24, 27, .06));
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+	overflow: hidden;
+}
+/* display:flex above would otherwise beat the hidden attribute */
+.mt-card-content[hidden] {
+	display: none;
+}
+.mt-card-content__header {
+	align-items: center;
+	border-bottom: 1px solid var(--mt-border, #e4e4e7);
+	display: flex;
+	flex-shrink: 0;
+	gap: 8px;
+	padding: 10px 14px;
+}
+.mt-card-content__title {
+	color: var(--mt-text-strong, #18181b);
+	flex: 1;
+	font-size: 14px;
+	font-weight: 600;
+	line-height: 1.4;
+	margin: 0;
+	min-width: 0;
+}
+.mt-card-content__actions {
+	display: flex;
+	flex-shrink: 0;
+	gap: 6px;
+}
+.mt-card-content__body {
+	flex: 1;
+	min-height: 0;
+	overflow: auto;
+}
