@@ -612,11 +612,10 @@
 	border-radius: var(--mt-radius);
 	color: var(--mt-muted);
 	display: inline-flex;
-	float: left;
+	flex-shrink: 0;
 	font-size: 16px;
 	height: 32px;
 	justify-content: center;
-	margin: 6px 4px 0 8px;
 	width: 32px;
 }
 :root .mt-sidebar-toggle:hover {
@@ -630,11 +629,9 @@
 :root .mt-page-title {
 	border-left: 1px solid var(--mt-border);
 	color: var(--mt-text-strong);
-	float: left;
 	font-size: 14px;
 	font-weight: 500;
 	line-height: 20px;
-	margin: 12px 0 0 6px;
 	max-width: 40vw;
 	overflow: hidden;
 	padding-left: 12px;
@@ -642,9 +639,80 @@
 	white-space: nowrap;
 }
 
-/* Icon-only project, account and timeline buttons */
-:root #navbar .ace-nav > li > a.dropdown-toggle {
+/*
+ * Top bar layout: one flex row, every control 32px tall and centred,
+ * 8px between items. Replaces ACE's floats and 45px line heights.
+ */
+:root .mt-shell #navbar-container {
+	align-items: center;
+	display: flex;
+	gap: 8px;
+	height: var(--mt-topbar-h);
 	padding: 0 12px;
+}
+:root .mt-shell #navbar .navbar-buttons {
+	margin-left: auto;
+	padding: 0;
+}
+:root .mt-shell #navbar .ace-nav {
+	align-items: center;
+	display: flex;
+	gap: 4px;
+	height: var(--mt-topbar-h);
+	margin: 0;
+	padding: 0;
+}
+/* Bootstrap's clearfix pseudo-elements would count as empty flex items and add a gap */
+:root .mt-shell #navbar-container:before,
+:root .mt-shell #navbar-container:after,
+:root .mt-shell #navbar .ace-nav:before,
+:root .mt-shell #navbar .ace-nav:after {
+	display: none;
+}
+:root .mt-shell #navbar .ace-nav > li {
+	align-items: center;
+	display: flex;
+	float: none;
+	height: auto;
+	line-height: normal;
+	margin: 0;
+	padding: 0;
+}
+/* Report Issue / Invite Users: two separate buttons, set apart from the search and the icons */
+:root .mt-shell #navbar .ace-nav .btn-group {
+	display: flex;
+	gap: 8px;
+	margin: 0 8px;
+	padding: 0;
+}
+:root .mt-shell #navbar .ace-nav .btn-group > .btn {
+	align-items: center;
+	display: inline-flex;
+	float: none;
+	gap: 6px;
+	height: 32px;
+	line-height: 1;
+	margin: 0;
+	padding: 0 12px;
+}
+/* Icon buttons: theme, timeline, project, account */
+:root .mt-shell #navbar .ace-nav > li > a {
+	align-items: center;
+	border-radius: var(--mt-radius);
+	display: inline-flex;
+	height: 32px;
+	justify-content: center;
+	line-height: 1;
+	min-width: 0;
+	padding: 0;
+	width: 36px;
+}
+:root .mt-shell #navbar .ace-nav > li > a .ace-icon,
+:root .mt-shell #navbar .ace-nav > li > a > .fa,
+:root #dropdown_projects_menu > a:before {
+	font-size: 16px;
+	line-height: 1;
+	margin: 0;
 }
 :root #dropdown_projects_menu > a {
 	font-size: 0;
@@ -652,7 +720,6 @@
 :root #dropdown_projects_menu > a:before {
 	content: "\f07c"; /* fa-folder-open */
 	font-family: FontAwesome;
-	font-size: 17px;
 }
 :root #navbar .mt-account-toggle .user-info {
 	border: 0;
@@ -670,7 +737,6 @@
 :root #navbar .mt-account-toggle .ace-icon.white,
 :root #navbar .navbar-toggle-img .ace-icon.white {
 	color: var(--mt-text) !important;
-	font-size: 20px;
 }
 :root #navbar .mt-account-toggle .nav-user-photo {
 	border-radius: 50%;
@@ -679,9 +745,6 @@
 }
 :root .skin-3 #navbar .ace-nav > li > a > .ace-icon {
 	color: var(--mt-text);
-}
-:root .mt-nav-timeline > a .fa {
-	font-size: 18px;
 }
 
 /* Timeline dropdown */
@@ -784,10 +847,6 @@
 
 /* Phones and tablets: icon buttons always visible, no separate user-menu toggle */
 @media (max-width: 767px) {
-	:root .mt-shell #navbar-container {
-		align-items: flex-start;
-		display: flex;
-	}
 	/* Brand and the separate user-menu toggle: not needed, the icons below are always shown */
 	:root .mt-shell #navbar .navbar-header:not(.navbar-buttons) {
 		display: none;
@@ -803,9 +862,6 @@
 
 /* ---------- Dark mode: surfaces ACE, Bootstrap and MantisBT paint light ---------- */
 
-:root[data-mt-theme="dark"] .mt-nav-theme > a .fa {
-	font-size: 18px;
-}
 /* default.css forces every table white with !important */
 :root[data-mt-theme="dark"] table {
 	background-color: var(--mt-surface) !important;
@@ -991,7 +1047,6 @@
 	display: none;
 }
 :root #navbar .mt-nav-search {
-	padding: 6px 8px 0 0;
 	position: relative;
 }
 :root #navbar .mt-nav-search .nav-search,
@@ -1100,15 +1155,6 @@
 	}
 	:root #navbar .mt-nav-search .nav-search-input {
 		width: 110px;
-	}
-	:root #navbar .mt-nav-search {
-		padding-right: 4px;
-	}
-	/* Narrower icon buttons so search + 4 icons fit on one row */
-	:root #navbar .ace-nav > li > a,
-	:root #navbar .ace-nav > li > a.dropdown-toggle {
-		min-width: 0;
-		padding: 0 9px;
 	}
 	:root .mt-search-panel {
 		position: fixed;
