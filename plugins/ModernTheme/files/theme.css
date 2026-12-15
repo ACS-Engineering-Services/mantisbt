@@ -1153,3 +1153,104 @@
 :root #mt-old-table > #bug_action > .widget-box {
 	margin-top: 0;
 }
+
+/* Report Issue tabs (report_issue_form.js): the New form puts the stock rows in section cards,
+   label above field; main column on the left, details on the right */
+:root .mt-report-grid {
+	display: grid;
+	gap: 16px;
+	grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+}
+:root .mt-report-main,
+:root .mt-report-side {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	min-width: 0;
+}
+@media (max-width: 991px) {
+	:root .mt-report-grid {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+:root .mt-report-fields {
+	border: 0;
+	display: block;
+	padding: 4px 14px 10px;
+}
+:root .mt-report-fields > tbody {
+	display: block;
+}
+:root .mt-report-fields > tbody > tr {
+	display: block;
+	padding: 6px 0;
+}
+:root .mt-report-fields > tbody > tr > th,
+:root .mt-report-fields > tbody > tr > td {
+	border: 0;
+	display: block;
+	padding: 0;
+	text-align: left;
+	width: auto;
+}
+/* id outranks ACE's th.category and the dark theme's :root[data-mt-theme] th.category */
+#mt-report-new .mt-report-fields th,
+#mt-report-new .mt-report-fields th label {
+	background: transparent !important;
+}
+:root .mt-report-fields > tbody > tr > th {
+	color: var(--mt-text-strong);
+	font-weight: 600;
+	margin-bottom: 4px;
+}
+/* Fields fill their card; the stock form sizes them with size=, cols= and ACE's .input-sm (90px !important) */
+:root .mt-report-fields > tbody > tr > td > select,
+:root .mt-report-fields > tbody > tr > td > input[type="text"],
+:root .mt-report-fields > tbody > tr > td > textarea,
+:root .mt-report-fields > tbody > tr > td input.typeahead,
+:root .mt-report-fields > tbody > tr > td input.datetimepicker {
+	max-width: 100%;
+	width: 100% !important;
+}
+/* typeahead wraps its inputs in an inline-block span (inline style) */
+:root .mt-report-fields .twitter-typeahead {
+	display: block !important;
+}
+/* Environment's Platform / OS / OS Version table, inside its row: stacked the same way */
+:root .mt-report-fields td table,
+:root .mt-report-fields td table tbody,
+:root .mt-report-fields td table tr,
+:root .mt-report-fields td table th,
+:root .mt-report-fields td table td {
+	border: 0;
+	display: block;
+	padding: 0;
+	width: auto;
+}
+:root .mt-report-fields td table tr {
+	padding-top: 6px;
+}
+:root .mt-report-footer {
+	align-items: center;
+	background: var(--mt-surface);
+	border: 1px solid var(--mt-border);
+	border-radius: var(--mt-radius-lg);
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px 16px;
+	justify-content: space-between;
+	margin-top: 16px;
+	padding: 8px 14px;
+}
+:root .mt-report-footer .mt-report-fields {
+	padding: 0;
+}
+:root .mt-report-footer .mt-report-fields > tbody > tr > th {
+	display: none; /* the checkbox carries its own label */
+}
+:root .mt-report-footer .widget-toolbox {
+	background: transparent;
+	border: 0;
+	flex: 1;
+	padding: 0;
+}

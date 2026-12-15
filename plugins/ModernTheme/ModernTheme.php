@@ -61,6 +61,11 @@ class ModernThemePlugin extends MantisPlugin {
 			echo '<script defer src="' . plugin_file( 'my_view_tabs.js' ) . '&amp;v=' . $t_version . '"></script>', "\n";
 		}
 
+		if( basename( $_SERVER['SCRIPT_NAME'] ) == 'bug_report_page.php' ) {
+			$t_version = filemtime( __DIR__ . '/files/report_issue_form.js' );
+			echo '<script defer src="' . plugin_file( 'report_issue_form.js' ) . '&amp;v=' . $t_version . '"></script>', "\n";
+		}
+
 		if( basename( $_SERVER['SCRIPT_NAME'] ) == 'view_all_bug_page.php' ) {
 			# Quick stats for the dashboard cards view_issues_table.js adds; ints only, so safe in a script tag
 			echo '<script type="application/json" id="mt-issue-stats">' . json_encode( $this->issue_stats() ) . '</script>', "\n";
