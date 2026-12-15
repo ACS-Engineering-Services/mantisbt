@@ -1156,7 +1156,7 @@
 
 /* Report Issue tabs (report_issue_form.js): the New form puts the stock rows in section cards,
    one column of cards, label above field. Details packs its fields several to a row */
-:root .mt-report-fields--grid > tbody {
+:root .mt-report-fields.mt-report-fields--grid > tbody {
 	display: grid;
 	gap: 0 16px;
 	grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
