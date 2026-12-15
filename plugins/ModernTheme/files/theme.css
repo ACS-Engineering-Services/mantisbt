@@ -362,9 +362,9 @@
 
 /* ---------- Footer ---------- */
 
-:root .footer .footer-inner .footer-content {
-	background-color: transparent;
-	border-top: 1px solid var(--mt-border);
+/* Hidden on every page (copyright, contact link, Mantis logo) */
+:root .footer {
+	display: none;
 }
 
 /* ---------- Login / signup pages ---------- */
