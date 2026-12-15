@@ -29,8 +29,9 @@
 	top: 50%;
 	transform: translateY(-50%);
 }
+/* !important: ace-mantis.css sets .input-sm padding with it */
 .mt-data-table .mt-dt-search input {
-	padding-left: 30px;
+	padding-left: 30px !important;
 	width: 100%;
 }
 
