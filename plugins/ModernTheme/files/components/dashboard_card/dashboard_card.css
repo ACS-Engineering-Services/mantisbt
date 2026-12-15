@@ -1,0 +1,82 @@
+/* Dashboard card component, see dashboard_card.js for usage */
+
+.mt-dash-grid {
+	display: grid;
+	gap: 12px;
+	grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+}
+
+.mt-dash-card {
+	background:
+		radial-gradient(110% 90% at 80% 0%, rgba(84, 94, 160, .55) 0%, rgba(84, 94, 160, 0) 60%),
+		linear-gradient(165deg, #1c1e3b 0%, #0c0c16 55%, #060608 100%);
+	border: 1px solid rgba(255, 255, 255, .06);
+	border-radius: 14px;
+	box-shadow: 0 6px 18px rgba(24, 24, 40, .16);
+	color: #fff;
+	display: flex;
+	flex-direction: column;
+	font: inherit;
+	gap: 6px;
+	min-height: 128px;
+	padding: 18px 20px;
+	text-align: left;
+	text-decoration: none;
+	transition: transform .15s, box-shadow .15s;
+	width: 100%;
+}
+a.mt-dash-card:hover,
+a.mt-dash-card:focus,
+button.mt-dash-card:hover {
+	box-shadow: 0 8px 22px rgba(24, 24, 40, .24);
+	color: #fff;
+	text-decoration: none;
+	transform: translateY(-1px);
+}
+.mt-dash-card:focus-visible {
+	outline: 2px solid var(--mt-accent, #2563eb);
+	outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+	.mt-dash-card {
+		transition: none;
+	}
+	a.mt-dash-card:hover,
+	button.mt-dash-card:hover {
+		transform: none;
+	}
+}
+
+.mt-dash-card__label {
+	color: rgba(255, 255, 255, .9);
+	font-size: 12px;
+	font-weight: 600;
+	letter-spacing: .16em;
+	text-transform: uppercase;
+}
+.mt-dash-card__value {
+	font-size: 32px;
+	font-weight: 800;
+	line-height: 1.1;
+	margin-top: auto;
+}
+.mt-dash-card__caption {
+	color: rgba(255, 255, 255, .82);
+	font-size: 13px;
+	font-weight: 500;
+	line-height: 1.35;
+}
+
+@media (max-width: 767px) {
+	.mt-dash-grid {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 8px;
+	}
+	.mt-dash-card {
+		min-height: 104px;
+		padding: 14px;
+	}
+	.mt-dash-card__value {
+		font-size: 26px;
+	}
+}

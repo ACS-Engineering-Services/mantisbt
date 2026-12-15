@@ -26,6 +26,15 @@ class ModernThemePlugin extends MantisPlugin {
 		$t_version = filemtime( __DIR__ . '/files/theme.css' );
 		echo '<link rel="stylesheet" href="' . plugin_file( 'theme.css' ) . '&amp;v=' . $t_version . '" />', "\n";
 
+		# Reusable components, one folder each under files/components/
+		foreach( array( 'dashboard_card' ) as $t_component ) {
+			$t_base = 'components/' . $t_component . '/' . $t_component;
+			$t_version = filemtime( __DIR__ . '/files/' . $t_base . '.css' );
+			echo '<link rel="stylesheet" href="' . plugin_file( $t_base . '.css' ) . '&amp;v=' . $t_version . '" />', "\n";
+			$t_version = filemtime( __DIR__ . '/files/' . $t_base . '.js' );
+			echo '<script defer src="' . plugin_file( $t_base . '.js' ) . '&amp;v=' . $t_version . '"></script>', "\n";
+		}
+
 		# Not deferred: sets light/dark before the page is drawn
 		$t_version = filemtime( __DIR__ . '/files/theme_mode.js' );
 		echo '<script src="' . plugin_file( 'theme_mode.js' ) . '&amp;v=' . $t_version . '"></script>', "\n";

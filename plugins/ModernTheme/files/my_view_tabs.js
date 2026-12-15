@@ -8,6 +8,138 @@
 	'use strict';
 
 	var STORAGE_KEY = 'mt-myview-tab';
+	var CARDS_KEY = 'mt-myview-cards';
+	var MAX_CARDS = 4;
+	var DEFAULT_CARDS = [ 'assigned', 'unassigned', 'resolved', 'recent_mod' ];
+
+	// Card text for MantisBT's built-in boxes; other boxes fall back to their title
+	var CARD_TEXT = {
+		assigned: [ 'Assigned to me', 'Assigned to you, not yet resolved' ],
+		unassigned: [ 'Unassigned', 'Open issues nobody is assigned to' ],
+		reported: [ 'Reported by me', 'Issues you reported, not closed' ],
+		resolved: [ 'Resolved', 'Resolved, not yet closed' ],
+		recent_mod: [ 'Recently modified', 'Changed in the last 30 days' ],
+		monitored: [ 'Monitored by me', 'Issues you are watching' ]
+	};
+
+	function loadCardIds( available ) {
+		var ids = null;
+		try {
+			ids = JSON.parse( localStorage.getItem( CARDS_KEY ) );
+		} catch( e ) { /* missing or broken: use the default */ }
+		if( !Array.isArray( ids ) ) {
+			ids = DEFAULT_CARDS;
+		}
+		return ids.filter( function( id ) { return available.indexOf( id ) >= 0; } ).slice( 0, MAX_CARDS );
+	}
+
+	/*
+	 * Up to four dashboard cards above the tabs; clicking one opens its tab.
+	 * "Customize cards" picks which lists get a card, saved per browser.
+	 */
+	function addCards( column, boxes, tabs, counts, select ) {
+		if( !window.MTComponents || !window.MTComponents.dashboardCard ) {
+			return function() {};
+		}
+		var ids = boxes.map( function( b ) { return b.id; } );
+		var chosen = loadCardIds( ids );
+		var current = -1;
+
+		var wrap = document.createElement( 'div' );
+		wrap.className = 'mt-myview-cards';
+		var grid = window.MTComponents.dashboardGrid();
+		wrap.appendChild( grid );
+
+		// Picker: a <details> disclosure with one checkbox per list
+		var picker = document.createElement( 'details' );
+		picker.className = 'mt-card-picker';
+		var summary = document.createElement( 'summary' );
+		summary.className = 'btn btn-white btn-sm';
+		summary.innerHTML = '<i class="fa fa-sliders" aria-hidden="true"></i> Customize cards';
+		picker.appendChild( summary );
+		var panel = document.createElement( 'fieldset' );
+		panel.className = 'mt-card-picker-panel';
+		var legend = document.createElement( 'legend' );
+		legend.textContent = 'Show up to ' + MAX_CARDS + ' cards';
+		panel.appendChild( legend );
+		var checks = ids.map( function( id, i ) {
+			var label = document.createElement( 'label' );
+			var box = document.createElement( 'input' );
+			box.type = 'checkbox';
+			box.value = id;
+			label.appendChild( box );
+			label.appendChild( document.createTextNode( ' ' + tabs[i].firstChild.textContent ) );
+			panel.appendChild( label );
+			return box;
+		} );
+		var hint = document.createElement( 'p' );
+		hint.className = 'mt-card-picker-hint';
+		hint.setAttribute( 'aria-live', 'polite' );
+		panel.appendChild( hint );
+		picker.appendChild( panel );
+		// In the tab row, before "View Issues"
+		var bar = column.querySelector( '.mt-tabbar' );
+		bar.insertBefore( picker, bar.querySelector( '.mt-tabs-viewall' ) );
+
+		function render() {
+			grid.textContent = '';
+			ids.forEach( function( id, i ) {
+				if( chosen.indexOf( id ) < 0 ) {
+					return;
+				}
+				var text = CARD_TEXT[id] || [ tabs[i].firstChild.textContent, '' ];
+				var card = window.MTComponents.dashboardCard( {
+					label: text[0],
+					value: counts[i] === null ? '–' : counts[i],
+					caption: text[1],
+					onClick: function() { select( i, false ); }
+				} );
+				card.setAttribute( 'aria-controls', id );
+				card.dataset.index = i;
+				grid.appendChild( card );
+			} );
+			grid.hidden = chosen.length === 0;
+			checks.forEach( function( box ) {
+				box.checked = chosen.indexOf( box.value ) >= 0;
+				box.disabled = !box.checked && chosen.length >= MAX_CARDS;
+			} );
+			hint.textContent = chosen.length >= MAX_CARDS
+				? 'Maximum of ' + MAX_CARDS + ' reached. Untick one to choose another.'
+				: chosen.length + ' of ' + MAX_CARDS + ' shown.';
+			markCurrent( current );
+		}
+
+		function markCurrent( index ) {
+			current = index;
+			Array.prototype.forEach.call( grid.children, function( card ) {
+				card.classList.toggle( 'mt-dash-card--current', +card.dataset.index === index );
+			} );
+		}
+
+		panel.addEventListener( 'change', function() {
+			// keep the tab order, not the click order
+			chosen = checks.filter( function( b ) { return b.checked; } ).map( function( b ) { return b.value; } );
+			try {
+				localStorage.setItem( CARDS_KEY, JSON.stringify( chosen ) );
+			} catch( e ) { /* not saved: lasts for this page only */ }
+			render();
+		} );
+		picker.addEventListener( 'keydown', function( e ) {
+			if( e.key === 'Escape' && picker.open ) {
+				picker.open = false;
+				summary.focus();
+			}
+		} );
+		document.addEventListener( 'click', function( e ) {
+			if( picker.open && !picker.contains( e.target ) ) {
+				picker.open = false;
+			}
+		} );
+
+		column.insertBefore( wrap, column.firstChild );
+		render();
+		return markCurrent;
+	}
 
 	function totalFromBadge( box ) {
 		var badge = box.querySelector( '.widget-title .badge' );
@@ -47,9 +179,11 @@
 		var panels = document.createElement( 'div' );
 		panels.className = 'mt-tabpanels';
 
+		var counts = [];
 		var tabs = boxes.map( function( box ) {
 			var link = box.querySelector( '.widget-title a' );
 			var count = totalFromBadge( box );
+			counts.push( count );
 
 			var tab = document.createElement( 'button' );
 			tab.type = 'button';
@@ -100,7 +234,9 @@
 		column.insertBefore( bar, panels );
 		column.classList.add( 'mt-myview-tabs-col' );
 
+		var markCard = function() {};
 		function select( index, focus ) {
+			markCard( index );
 			tabs.forEach( function( tab, i ) {
 				var on = i === index;
 				tab.setAttribute( 'aria-selected', on ? 'true' : 'false' );
@@ -142,6 +278,7 @@
 			saved = localStorage.getItem( STORAGE_KEY );
 		} catch( e ) { /* ignore */ }
 		var start = boxes.map( function( b ) { return b.id; } ).indexOf( saved );
+		markCard = addCards( column, boxes, tabs, counts, select );
 		select( start < 0 ? 0 : start, false );
 
 		if( timeline ) {

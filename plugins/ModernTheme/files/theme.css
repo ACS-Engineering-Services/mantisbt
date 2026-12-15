@@ -910,3 +910,76 @@
 :root[data-mt-theme="dark"] span.required {
 	color: #f87171; /* default.css #bb0000 is too dark to read here */
 }
+
+/* ---------- My View: dashboard cards (my_view_tabs.js, component in components/dashboard_card) ---------- */
+
+:root .mt-myview-cards {
+	margin-bottom: 12px;
+	position: relative;
+}
+/* Card whose tab is open */
+:root .mt-dash-card--current {
+	box-shadow: 0 0 0 2px var(--mt-accent), 0 6px 18px rgba(24, 24, 40, .16);
+}
+:root .mt-card-picker {
+	flex-shrink: 0;
+	margin-left: auto;
+	position: relative;
+}
+:root .mt-card-picker + .mt-tabs-viewall {
+	margin-left: 0;
+}
+:root .mt-card-picker > summary {
+	display: inline-block;
+	list-style: none;
+}
+:root .mt-card-picker > summary::-webkit-details-marker {
+	display: none;
+}
+:root .mt-card-picker-panel {
+	background: var(--mt-surface);
+	border: 1px solid var(--mt-border);
+	border-radius: var(--mt-radius-lg);
+	box-shadow: 0 4px 12px rgba(24, 24, 27, .12);
+	margin-top: 6px;
+	min-width: 240px;
+	padding: 10px 14px;
+	position: absolute;
+	right: 0;
+	text-align: left;
+	z-index: 20;
+}
+:root .mt-card-picker-panel legend {
+	border: 0;
+	color: var(--mt-text-strong);
+	font-size: 13px;
+	font-weight: 600;
+	margin: 0 0 6px;
+	padding: 0;
+}
+:root .mt-card-picker-panel label {
+	align-items: center;
+	color: var(--mt-text);
+	display: flex;
+	font-weight: 400;
+	gap: 8px;
+	margin: 0;
+	padding: 5px 0;
+}
+:root .mt-card-picker-panel label:has(input:disabled) {
+	color: var(--mt-faint);
+}
+:root .mt-card-picker-hint {
+	color: var(--mt-faint);
+	font-size: 12px;
+	margin: 6px 0 0;
+}
+/* Phones: tabs on their own row, Customize cards + View Issues below */
+@media (max-width: 767px) {
+	:root .mt-tabbar {
+		flex-wrap: wrap;
+	}
+	:root .mt-tabs {
+		width: 100%;
+	}
+}
