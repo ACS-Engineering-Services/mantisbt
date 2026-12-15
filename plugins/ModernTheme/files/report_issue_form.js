@@ -9,17 +9,16 @@
 	// Rows go to a section by their key: the field label's "for", else the first control's id or name.
 	// Rows not listed (custom fields, plugin fields, clone relationship) go to "More details", so none is lost.
 	var SECTIONS = [
-		{ title: 'Describe the issue', column: 'main',
-			fields: [ 'summary', 'description', 'steps_to_reproduce', 'additional_info' ] },
-		{ title: 'Attachments', column: 'main', fields: [ 'ufile[]' ] },
-		{ title: 'More details', column: 'main', fields: [] },
-		{ title: 'Classification', column: 'side',
+		{ title: 'Describe the issue', fields: [ 'summary', 'description', 'steps_to_reproduce', 'additional_info' ] },
+		{ title: 'Classification',
 			fields: [ 'category_id', 'severity', 'priority', 'reproducibility', 'eta', 'due_date', 'tag_string' ] },
-		{ title: 'Assignment', column: 'side', fields: [ 'handler_id', 'monitors', 'status', 'resolution', 'view_state' ] },
-		{ title: 'Versions', column: 'side', fields: [ 'product_version', 'build', 'target_version' ] },
-		{ title: 'Environment', column: 'side', fields: [ 'profile_id', 'platform' ] }
+		{ title: 'Assignment', fields: [ 'handler_id', 'monitors', 'status', 'resolution', 'view_state' ] },
+		{ title: 'Versions', fields: [ 'product_version', 'build', 'target_version' ] },
+		{ title: 'Environment', fields: [ 'profile_id', 'platform' ] },
+		{ title: 'More details', fields: [] },
+		{ title: 'Attachments', fields: [ 'ufile[]' ] }
 	];
-	var MORE = 2;
+	var MORE = 5;
 	var FOOTER_FIELDS = [ 'report_stay' ];
 
 	function rowKey( tr ) {
@@ -79,20 +78,12 @@
 
 		var newForm = document.createElement( 'div' );
 		newForm.id = 'mt-report-new';
-		var grid = document.createElement( 'div' );
-		grid.className = 'mt-report-grid';
-		var columns = { main: document.createElement( 'div' ), side: document.createElement( 'div' ) };
-		columns.main.className = 'mt-report-main';
-		columns.side.className = 'mt-report-side';
 		SECTIONS.forEach( function( section, i ) {
 			var used = moves.some( function( move ) { return move.home === tables[i].tBodies[0]; } );
 			if( used ) { // a section shows only if the project uses one of its fields
-				columns[section.column].appendChild( C.cardContent( { title: section.title, body: tables[i] } ) );
+				newForm.appendChild( C.cardContent( { title: section.title, body: tables[i] } ) );
 			}
 		} );
-		grid.appendChild( columns.main );
-		grid.appendChild( columns.side );
-		newForm.appendChild( grid );
 
 		var footer = document.createElement( 'div' );
 		footer.className = 'mt-report-footer';

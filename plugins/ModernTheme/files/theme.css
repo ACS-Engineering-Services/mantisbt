@@ -1155,23 +1155,9 @@
 }
 
 /* Report Issue tabs (report_issue_form.js): the New form puts the stock rows in section cards,
-   label above field; main column on the left, details on the right */
-:root .mt-report-grid {
-	display: grid;
-	gap: 16px;
-	grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-}
-:root .mt-report-main,
-:root .mt-report-side {
-	display: flex;
-	flex-direction: column;
-	gap: 16px;
-	min-width: 0;
-}
-@media (max-width: 991px) {
-	:root .mt-report-grid {
-		grid-template-columns: minmax(0, 1fr);
-	}
+   stacked in one column, label above field */
+#mt-report-new > .mt-card-content + .mt-card-content {
+	margin-top: 16px;
 }
 :root .mt-report-fields {
 	border: 0;
