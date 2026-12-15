@@ -59,7 +59,10 @@
 		} );
 	}
 
-	// Actions: the stock list's Print / CSV / Excel / Summary buttons, plus a CSV of the rows shown here
+	/*
+	 * Actions: the stock list's Print / CSV / Excel / Summary buttons, the Filters box menu
+	 * (Simple or Advanced Filters, Create Permalink), plus a CSV of the rows shown here
+	 */
 	var MENU_ICONS = { print_all_bug_page: 'fa-print', csv_export: 'fa-file-text-o',
 		excel_xml_export: 'fa-file-excel-o', summary_page: 'fa-bar-chart' };
 
@@ -67,6 +70,11 @@
 		var items = Array.prototype.map.call( form.querySelectorAll( '.widget-toolbox .btn-group.pull-left a' ), function( link ) {
 			var page = ( link.pathname.match( /([\w-]+)\.php$/ ) || [] )[1];
 			return { label: link.textContent.trim(), href: link.href, icon: MENU_ICONS[page] };
+		} );
+		Array.prototype.forEach.call( document.querySelectorAll( '.widget-header .widget-menu .dropdown-menu a' ), function( link ) {
+			var faIcon = link.querySelector( '.fa' );
+			var name = faIcon && ( faIcon.className.match( /\bfa-[\w-]+/ ) || [] )[0];
+			items.push( { label: link.textContent.trim(), href: link.href, icon: name } );
 		} );
 		items.push( { label: 'Download shown rows (CSV)', icon: 'fa-download', csv: 'issues.csv' } );
 		return items;
