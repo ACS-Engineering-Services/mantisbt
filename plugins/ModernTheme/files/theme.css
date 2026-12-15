@@ -854,6 +854,22 @@
 	}
 }
 
+/* Sidebar open/close slides: the content, top bar and brand move with it */
+@media (min-width: 992px) and (prefers-reduced-motion: no-preference) {
+	:root .mt-shell #sidebar,
+	:root .mt-shell #sidebar + .main-content,
+	:root .mt-shell #navbar,
+	:root .mt-shell #navbar .navbar-brand {
+		transition: width .22s ease, margin-left .22s ease, left .22s ease, padding .22s ease;
+	}
+	/* Labels show at once when opening: clip them to the growing width instead of spilling out */
+	:root .mt-shell #sidebar.compact:not(.menu-min) .nav-list > li > a,
+	:root .mt-shell #navbar .navbar-brand {
+		overflow: hidden;
+		white-space: nowrap;
+	}
+}
+
 /* Phones and tablets: icon buttons always visible, no separate user-menu toggle */
 @media (max-width: 767px) {
 	/* Brand and the separate user-menu toggle: not needed, the icons below are always shown */
