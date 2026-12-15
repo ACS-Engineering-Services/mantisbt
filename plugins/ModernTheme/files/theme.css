@@ -664,6 +664,9 @@
 	font-size: 16px;
 	line-height: 1;
 	margin: 0;
+	/* Same box for every glyph (Font Awesome's fa-fw width), so the icons line up evenly */
+	text-align: center;
+	width: 1.25em;
 }
 :root #dropdown_projects_menu > a {
 	font-size: 0;
@@ -958,13 +961,19 @@
 	text-align: left;
 	z-index: 20;
 }
+/* A legend normally sits on the fieldset border; floating it puts it inside the padded panel */
 :root .mt-card-picker-panel legend {
 	border: 0;
 	color: var(--mt-text-strong);
+	float: left;
 	font-size: 13px;
 	font-weight: 600;
 	margin: 0 0 6px;
 	padding: 0;
+	width: 100%;
+}
+:root .mt-card-picker-panel legend + label {
+	clear: both;
 }
 :root .mt-card-picker-panel label {
 	align-items: center;
