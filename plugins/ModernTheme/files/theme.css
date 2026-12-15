@@ -1198,7 +1198,8 @@
 	margin-left: 6px;
 }
 
-/* View Issues: the data table copy of the list, under the stock list (view_issues_table.js) */
-:root .mt-view-issues-table {
-	margin-top: 16px;
+/* View Issues: the data table and the stock list share one tab panel area (view_issues_table.js);
+   the stock list's box keeps no gap above it */
+:root .mt-tabpanels > #bug_action > .widget-box {
+	margin-top: 0;
 }

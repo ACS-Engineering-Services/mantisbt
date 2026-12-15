@@ -137,8 +137,18 @@
 			rowLabel: function( row ) { return 'issue ' + ( row.id || row.bugId ); }
 		} );
 		var card = C.cardContent( { title: 'Issues — data table', body: table.element } );
-		card.classList.add( 'mt-view-issues-table' );
-		form.parentNode.insertBefore( card, form.nextSibling );
+		card.id = 'mt-view-issues-table';
+		if( !C.tabContent ) {
+			form.parentNode.insertBefore( card, form.nextSibling ); // tabs failed to load: one under the other
+			return;
+		}
+		// Tabs: the new table first and open, the stock list (its whole form) in the second tab
+		var tabs = C.tabContent( {
+			label: 'Issue list views',
+			tabs: [ { label: 'New table', panel: card }, { label: 'Old table', panel: form } ]
+		} );
+		form.parentNode.insertBefore( tabs.element, form );
+		tabs.select( 0 );
 	}
 
 	if( document.readyState === 'loading' ) {
