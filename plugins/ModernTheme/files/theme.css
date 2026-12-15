@@ -1169,6 +1169,11 @@
 #mt-report-new > * + * {
 	margin-top: 16px;
 }
+/* Cards grow with their fields and let typeahead suggestions spill out, instead of scrolling or clipping them */
+#mt-report-new .mt-card-content,
+#mt-report-new .mt-card-content__body {
+	overflow: visible;
+}
 :root .mt-report-fields {
 	border: 0;
 	display: block;
