@@ -39,6 +39,41 @@ config_set_global( 'enable_email_notification', OFF );
 
 mt_srand( 42 ); # same data on every fresh run
 
+# ---------------------------------------------------------------- role accounts
+# One account per access level; username and password are both the level name.
+# 'administrator' is the account created by the installer, so it is not added here.
+
+$t_role_accounts = array(
+	'viewer'    => VIEWER,
+	'reporter'  => REPORTER,
+	'updater'   => UPDATER,
+	'developer' => DEVELOPER,
+	'manager'   => MANAGER,
+);
+
+/**
+ * Give the role accounts their own level in a (private) project.
+ * @param integer $p_project_id Project id.
+ * @param array   $p_accounts   username => access level.
+ * @return void
+ */
+function seed_add_role_members( $p_project_id, array $p_accounts ) {
+	foreach( $p_accounts as $t_name => $t_level ) {
+		project_add_user( $p_project_id, user_get_id_by_name( $t_name ), $t_level );
+	}
+}
+
+foreach( $t_role_accounts as $t_name => $t_level ) {
+	if( !user_get_id_by_name( $t_name ) ) {
+		user_create( $t_name, $t_name, $t_name . '@demo.test', $t_level, false, true, ucfirst( $t_name ) );
+		echo "created role account: $t_name\n";
+	}
+}
+$t_private_id = project_get_id_by_name( 'Internal Tools' );
+if( $t_private_id ) {
+	seed_add_role_members( $t_private_id, $t_role_accounts );
+}
+
 if( project_get_id_by_name( 'Customer Portal' ) ) {
 	echo "Demo data already present, nothing to do.\n";
 	exit( 0 );
@@ -132,6 +167,9 @@ foreach( $t_projects_def as $t_name => $t_def ) {
 	}
 	foreach( $t_def['members'] as $t_user => $t_level ) {
 		project_add_user( $t_pid, $t_users[$t_user], $t_level );
+	}
+	if( $t_def['view_state'] == VS_PRIVATE ) {
+		seed_add_role_members( $t_pid, $t_role_accounts );
 	}
 	$t_projects[$t_name] = array( 'id' => $t_pid, 'categories' => $t_cats,
 		'released' => $t_released, 'future' => $t_future );

@@ -7,6 +7,23 @@ levels above it in this list (Viewer is the lowest level, Administrator the high
 Access levels: Viewer (10), Reporter (25), Updater (40), Developer (55),
 Manager (70), Administrator (90).
 
+## Test accounts (local demo data only)
+
+Created by `scripts/seed_demo_data.php`. For each one, the username and
+password are both the access level name. Each is also a member of the
+private "Internal Tools" project at the same level.
+
+| Access level | Username / password |
+|---|---|
+| Viewer (10) | `viewer` |
+| Reporter (25) | `reporter` |
+| Updater (40) | `updater` |
+| Developer (55) | `developer` |
+| Manager (70) | `manager` |
+| Administrator (90) | `administrator` (the installer's account; its password is unchanged) |
+
+Never create these accounts on a real installation.
+
 ---
 
 ## No login needed (anyone)
