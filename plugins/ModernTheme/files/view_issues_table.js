@@ -140,6 +140,7 @@
 		card.id = 'mt-view-issues-table';
 		if( !C.tabContent ) {
 			form.parentNode.insertBefore( card, form.nextSibling ); // tabs failed to load: one under the other
+			addDashboard( card );
 			return;
 		}
 		// Tabs: the new table first and open; the second tab holds the stock Filters box and the
@@ -162,6 +163,63 @@
 		} );
 		parent.insertBefore( tabs.element, next );
 		tabs.select( 0 );
+		addDashboard( tabs.element );
+	}
+
+	/*
+	 * Dashboard cards above the tables: the ones My View shows, with the same "Customize cards"
+	 * choice. Counts and links are read from My View's lists, fetched in the background, so they
+	 * always match My View. Clicking a card opens that list here.
+	 */
+	function addDashboard( before ) {
+		var C = window.MTComponents, cards = C.listCards;
+		if( !cards || !C.dashboardGrid ) {
+			return;
+		}
+		function cardFor( id, value, href, title ) {
+			var text = cards.text[id] || [ title, '', 'fa-list', 10 ];
+			return C.dashboardCard( {
+				label: text[0], value: value, caption: text[1], icon: text[2], status: text[3], href: href
+			} );
+		}
+		// Placeholders straight away, so the tables below don't jump down when the counts arrive
+		var grid = C.dashboardGrid();
+		cards.chosen( Object.keys( cards.text ) ).forEach( function( id ) {
+			grid.appendChild( cardFor( id, '–' ) );
+		} );
+		var wrap = C.cardContent( { title: 'Dashboard', body: grid } );
+		wrap.classList.add( 'mt-view-issues-cards' );
+		wrap.hidden = !grid.children.length;
+		before.parentNode.insertBefore( wrap, before );
+
+		fetch( 'my_view_page.php', { credentials: 'same-origin' } )
+			.then( function( response ) {
+				if( !response.ok ) {
+					throw new Error( 'My View: HTTP ' + response.status );
+				}
+				return response.text();
+			} )
+			.then( function( html ) {
+				var doc = new DOMParser().parseFromString( html, 'text/html' );
+				var boxes = {};
+				Array.prototype.forEach.call( doc.querySelectorAll( '.page-content .widget-box[id]' ), function( box ) {
+					if( box.id !== 'timeline' ) {
+						boxes[box.id] = box;
+					}
+				} );
+				grid.textContent = '';
+				// Lists the user can't see (e.g. "Assigned to me" without handle access) are not in My View either
+				cards.chosen( Object.keys( boxes ) ).forEach( function( id ) {
+					var link = boxes[id].querySelector( '.widget-title a' );
+					var total = cards.total( boxes[id] );
+					grid.appendChild( cardFor( id, total === null ? '–' : total,
+						link ? link.getAttribute( 'href' ) : null, link ? link.textContent.trim() : id ) );
+				} );
+				wrap.hidden = !grid.children.length;
+			} )
+			.catch( function( error ) {
+				console.warn( 'View Issues dashboard cards:', error ); // the placeholders stay
+			} );
 	}
 
 	if( document.readyState === 'loading' ) {

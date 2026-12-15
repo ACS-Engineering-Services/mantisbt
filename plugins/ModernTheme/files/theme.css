@@ -997,12 +997,14 @@
 /* ---------- My View: dashboard cards (my_view_tabs.js, component in components/dashboard_card) ---------- */
 
 /* The cards sit in a card content; visible overflow lets the Customize panel and the current-card ring show */
-:root .mt-myview-cards {
+:root .mt-myview-cards,
+:root .mt-view-issues-cards {
 	flex-shrink: 0;
 	margin-bottom: 12px;
 	overflow: visible;
 }
-:root .mt-myview-cards > .mt-card-content__body {
+:root .mt-myview-cards > .mt-card-content__body,
+:root .mt-view-issues-cards > .mt-card-content__body {
 	overflow: visible;
 	padding: 14px;
 }
