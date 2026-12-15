@@ -60,9 +60,10 @@
 :root .page-content {
 	background-color: var(--mt-bg);
 }
-/* Shorthand also drops skin-3's striped gradient */
+/* Shorthand also drops skin-3's striped gradient. !important: ace-mantis.css forces white here,
+   which showed below short pages in dark mode */
 :root .skin-3 .main-container:before {
-	background: var(--mt-bg);
+	background: var(--mt-bg) !important;
 }
 :root body {
 	color: var(--mt-text);
