@@ -6,14 +6,20 @@
 	grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
 }
 
+/* Slate palette; change these to recolor every card */
 .mt-dash-card {
-	background:
-		radial-gradient(110% 90% at 80% 0%, rgba(84, 94, 160, .55) 0%, rgba(84, 94, 160, 0) 60%),
-		linear-gradient(165deg, #1c1e3b 0%, #0c0c16 55%, #060608 100%);
-	border: 1px solid rgba(255, 255, 255, .06);
-	border-radius: 14px;
-	box-shadow: 0 6px 18px rgba(24, 24, 40, .16);
-	color: #fff;
+	--mt-card-top: #1e293b;
+	--mt-card-bottom: #0f172a;
+	--mt-card-border: #273449;
+	--mt-card-label: #cbd5e1;
+	--mt-card-value: #ffffff;
+	--mt-card-caption: #94a3b8;
+
+	background: linear-gradient(180deg, var(--mt-card-top) 0%, var(--mt-card-bottom) 100%);
+	border: 1px solid var(--mt-card-border);
+	border-radius: 12px;
+	box-shadow: 0 1px 3px rgba(15, 23, 42, .12);
+	color: var(--mt-card-value);
 	display: flex;
 	flex-direction: column;
 	font: inherit;
@@ -28,8 +34,9 @@
 a.mt-dash-card:hover,
 a.mt-dash-card:focus,
 button.mt-dash-card:hover {
-	box-shadow: 0 8px 22px rgba(24, 24, 40, .24);
-	color: #fff;
+	--mt-card-top: #243247;
+	box-shadow: 0 4px 12px rgba(15, 23, 42, .18);
+	color: var(--mt-card-value);
 	text-decoration: none;
 	transform: translateY(-1px);
 }
@@ -48,20 +55,21 @@ button.mt-dash-card:hover {
 }
 
 .mt-dash-card__label {
-	color: rgba(255, 255, 255, .9);
+	color: var(--mt-card-label);
 	font-size: 12px;
 	font-weight: 600;
-	letter-spacing: .16em;
+	letter-spacing: .12em;
 	text-transform: uppercase;
 }
 .mt-dash-card__value {
 	font-size: 32px;
-	font-weight: 800;
+	font-variant-numeric: tabular-nums;
+	font-weight: 700;
 	line-height: 1.1;
 	margin-top: auto;
 }
 .mt-dash-card__caption {
-	color: rgba(255, 255, 255, .82);
+	color: var(--mt-card-caption);
 	font-size: 13px;
 	font-weight: 500;
 	line-height: 1.35;
