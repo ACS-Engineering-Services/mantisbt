@@ -172,10 +172,10 @@
 			var project = spans.length && !spans[0].querySelector( 'a' ) ? text( spans[0] ).replace( /^\[|\]$/g, '' ) : '';
 			var small = sumCell.querySelectorAll( '.small' );
 
-			// ID cell keeps the issue link and the edit, attachment and private icons
+			// ID cell keeps the issue link and the attachment and private icons; edit gets its own column
 			var idTools = idCell.cloneNode( true );
 			Array.prototype.forEach.call(
-				idTools.querySelectorAll( 'br, .fa-status-box, :scope > i[title]:not(.fa-lock)' ),
+				idTools.querySelectorAll( 'br, .fa-status-box, :scope > i[title]:not(.fa-lock), a.edit' ),
 				function( node ) { node.remove(); }
 			);
 			return {
@@ -187,7 +187,7 @@
 				category: text( small[0] ),
 				updated: text( small[1] ).replace( /^-\s*/, '' ),
 				recent: !!( small[1] && small[1].querySelector( 'strong' ) ),
-				nodes: { id: idTools, status: status, priority: priority, summary: link }
+				nodes: { id: idTools, status: status, priority: priority, summary: link, edit: idCell.querySelector( 'a.edit' ) }
 			};
 		} );
 
@@ -214,6 +214,9 @@
 				var node = document.createElement( row.recent ? 'strong' : 'span' );
 				node.textContent = row.updated;
 				return node;
+			} },
+			{ key: 'edit', label: '', sortable: false, align: 'end', render: function( row ) {
+				return row.nodes.edit ? row.nodes.edit.cloneNode( true ) : '';
 			} }
 		];
 		// Project column only when the list spans several projects

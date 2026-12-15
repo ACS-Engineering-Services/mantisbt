@@ -12,6 +12,7 @@
  *           { key: 'summary', label: 'Summary', render: function( row ) { return someNode; } },
  *           { key: 'edit', label: '', sortable: false }           // sortable: false, no sort button
  *           // cells stay on one line (the table scrolls sideways); wrap: true lets a long column wrap
+ *           // align: 'end' right-aligns a column and keeps it narrow (for buttons such as Edit)
  *       ],
  *       rows: [ { id: '0001', status: 'new', summary: 'Crash on save' }, ... ],
  *       pageSize: 10,                             // optional, default 10
@@ -163,6 +164,22 @@
 					selects.forEach( function( s ) { s.value = state.filters[s.dataset.key] || ''; } );
 				}
 			} );
+			// The panel is position: fixed so a scrolling card can't clip it; place it under the
+			// button before it opens (click comes before the toggle), and close it on any scroll
+			summary.addEventListener( 'click', function() {
+				var box = summary.getBoundingClientRect();
+				panel.style.top = box.bottom + 'px';
+				panel.style.right = ( document.documentElement.clientWidth - box.right ) + 'px';
+				panel.style.maxHeight = ( window.innerHeight - box.bottom - 14 ) + 'px';
+			} );
+			window.addEventListener( 'scroll', function( e ) {
+				if( filter.open && !panel.contains( e.target ) ) {
+					filter.open = false;
+				}
+			}, true );
+			window.addEventListener( 'resize', function() {
+				filter.open = false;
+			} );
 			filter.addEventListener( 'keydown', function( e ) {
 				if( e.key === 'Escape' && filter.open ) {
 					close();
@@ -184,7 +201,7 @@
 		}
 		var headRow = el( 'tr' );
 		var heads = columns.map( function( column ) {
-			var th = el( 'th' );
+			var th = el( 'th', column.align === 'end' ? 'mt-dt-end' : '' );
 			th.scope = 'col';
 			if( column.sortable === false ) {
 				th.textContent = column.label;
@@ -276,7 +293,7 @@
 			shown.forEach( function( row ) {
 				var tr = el( 'tr' );
 				columns.forEach( function( column ) {
-					var td = el( 'td', column.wrap ? 'mt-dt-wrap' : '' );
+					var td = el( 'td', ( column.wrap ? 'mt-dt-wrap ' : '' ) + ( column.align === 'end' ? 'mt-dt-end' : '' ) );
 					var content = column.render ? column.render( row ) : row[column.key];
 					if( content instanceof Node ) {
 						td.appendChild( content );

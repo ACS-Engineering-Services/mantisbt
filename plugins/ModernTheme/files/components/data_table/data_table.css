@@ -79,9 +79,9 @@
 	flex-direction: column;
 	gap: 10px;
 	margin-top: 6px;
+	overflow-y: auto;
 	padding: 12px 14px;
-	position: absolute;
-	right: 0;
+	position: fixed; /* top, right and max-height set by data_table.js */
 	width: 240px;
 	z-index: 20;
 }
@@ -105,16 +105,25 @@
 }
 
 /* Table */
+/* Toolbar and footer stay put; only the rows scroll between them. Set --mt-dt-height to change the cap */
 .mt-dt-scroll {
-	overflow-x: auto;
+	border-top: 1px solid var(--mt-border, #e4e4e7);
+	max-height: var(--mt-dt-height, 60vh);
+	overflow: auto;
 }
 .mt-data-table .mt-dt-table {
 	margin: 0;
 }
+/* Column headers stick to the top of the scroll area. A shadow draws the
+   bottom line, because a collapsed border scrolls away with the rows */
 .mt-data-table .mt-dt-table > thead > tr > th {
 	background: var(--mt-subtle, #fafafa);
-	border-bottom: 1px solid var(--mt-border, #e4e4e7);
+	border-bottom: 0;
+	box-shadow: inset 0 -1px 0 var(--mt-border, #e4e4e7);
 	color: var(--mt-muted, #52525b);
+	position: sticky;
+	top: 0;
+	z-index: 2;
 	font-size: 12px;
 	font-weight: 600;
 	padding: 0;
@@ -148,6 +157,14 @@
 .mt-dt-sort:focus-visible {
 	outline: 2px solid var(--mt-accent, #2563eb);
 	outline-offset: -2px;
+}
+/* align: 'end' columns, such as the edit button */
+.mt-data-table .mt-dt-table .mt-dt-end {
+	text-align: right;
+	width: 1%;
+}
+.mt-data-table .mt-dt-table > tbody > tr:first-child > td {
+	border-top: 0;
 }
 .mt-data-table .mt-dt-table > tbody > tr > td {
 	border-top: 1px solid var(--mt-border, #e4e4e7);

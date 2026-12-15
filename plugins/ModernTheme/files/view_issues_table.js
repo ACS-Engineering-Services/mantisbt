@@ -58,6 +58,7 @@
 				sortable: label !== '',
 				filter: FILTER_COLUMNS.indexOf( name ) >= 0,
 				wrap: name === 'summary',
+				align: name === 'edit' ? 'end' : '',
 				render: function( row ) {
 					var span = document.createElement( 'span' );
 					Array.prototype.forEach.call( row.cells[index].childNodes, function( node ) {
@@ -67,6 +68,8 @@
 				}
 			} );
 		} );
+		// Edit button at the right end of each row
+		columns.sort( function( a, b ) { return ( a.key === 'edit' ) - ( b.key === 'edit' ); } );
 
 		var rows = Array.prototype.map.call( list.tBodies[0].rows, function( tr ) {
 			var row = { cells: tr.cells };
