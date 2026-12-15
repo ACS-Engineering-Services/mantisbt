@@ -17,6 +17,11 @@ class ModernThemePlugin extends MantisPlugin {
 		$this->requires = array( 'MantisCore' => '2.0.0' );
 	}
 
+	function init() {
+		# System name, shown in the sidebar, browser tab and login page; the Mantis logo images stay in place
+		config_set_global( 'window_title', 'ACS Track' );
+	}
+
 	function hooks() {
 		return array( 'EVENT_LAYOUT_RESOURCES' => 'resources' );
 	}
@@ -25,6 +30,10 @@ class ModernThemePlugin extends MantisPlugin {
 		# Version param busts the browser cache whenever theme.css is edited
 		$t_version = filemtime( __DIR__ . '/files/theme.css' );
 		echo '<link rel="stylesheet" href="' . plugin_file( 'theme.css' ) . '&amp;v=' . $t_version . '" />', "\n";
+
+		# ACS Track logos for theme.css: a relative url() there would resolve against plugin_file.php
+		echo '<style>:root { --mt-brand-icon: url("' . plugin_file( 'acs_track_icon.png' ) . '");'
+			. ' --mt-brand-logo: url("' . plugin_file( 'acs_track_logo.png' ) . '"); }</style>', "\n";
 
 		# Reusable components, one folder each under files/components/
 		foreach( array( 'dashboard_card', 'card_content', 'tab_content' ) as $t_component ) {

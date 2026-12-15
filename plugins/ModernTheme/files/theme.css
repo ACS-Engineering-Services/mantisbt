@@ -401,6 +401,17 @@
 
 /* ---------- Login / signup pages ---------- */
 
+/* ACS Track wordmark above the Mantis logo, which stays. White plate: the image has a white background */
+:root .login-logo:before {
+	aspect-ratio: 525 / 115;
+	background: #fff var(--mt-brand-logo) center / contain no-repeat;
+	border-radius: var(--mt-radius-lg);
+	content: "";
+	display: block;
+	margin: 0 auto 16px;
+	max-width: 100%;
+	width: 320px;
+}
 /* ace-mantis.css forces white here with !important */
 :root .login-layout.light-login {
 	background: var(--mt-bg) !important;
@@ -773,19 +784,14 @@
 		top: 0;
 		width: var(--mt-sidebar-w);
 	}
+	/* ACS Track icon (ModernTheme.php sets --mt-brand-icon); the radius trims the image's white corners */
 	:root .mt-shell #navbar .navbar-brand:before {
-		align-items: center;
-		background: var(--mt-primary);
-		border-radius: 6px;
-		color: var(--mt-on-primary);
-		content: "\f188"; /* fa-bug */
-		display: inline-flex;
+		background: var(--mt-brand-icon) center / cover no-repeat;
+		border-radius: 24%;
+		content: "";
 		flex-shrink: 0;
-		font-family: FontAwesome;
-		font-size: 14px;
-		height: 26px;
-		justify-content: center;
-		width: 26px;
+		height: 28px;
+		width: 28px;
 	}
 	:root .mt-shell:has(#sidebar.menu-min) #navbar .navbar-brand {
 		padding: 0 8px;
