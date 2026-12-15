@@ -27,12 +27,12 @@
 	--mt-radius: 6px;
 	--mt-radius-lg: 10px;
 	--mt-shadow: 0 1px 2px rgba(24, 24, 27, .06);
-	/* Sidebar: dark navy in both modes, the top bar stays white */
-	--mt-side-bg: #1e2733;
-	--mt-side-hover: #28323f;
-	--mt-side-active: #2f3b4a;
-	--mt-side-border: #2b3542;
-	--mt-side-text: #c3cad4;
+	/* Sidebar: dark blue in light mode (dark mode sets its own below); the top bar stays white */
+	--mt-side-bg: #15284a;
+	--mt-side-hover: #1e355e;
+	--mt-side-active: #26427a;
+	--mt-side-border: #223b66;
+	--mt-side-text: #c6d3ea;
 	--mt-side-text-strong: #ffffff;
 	--mt-side-accent: #60a5fa;
 }
