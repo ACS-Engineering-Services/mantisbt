@@ -8,15 +8,39 @@
 	'use strict';
 
 	var STORAGE_KEY = 'mt-myview-tab';
+	var CARDS_KEY = 'mt-myview-cards';
 	var PANEL_PREFIX = 'mt-panel-';
-	var CARDS = window.MTComponents.listCards; // card text and the saved choice, shared with View Issues
+	var MAX_CARDS = 4;
+	var DEFAULT_CARDS = [ 'assigned', 'unassigned', 'resolved', 'recent_mod' ];
+
+	// Label, caption, icon and status code per built-in box. The icon tile takes that
+	// status's configured colour ($g_status_colors). Other boxes fall back to their title.
+	var CARD_TEXT = {
+		assigned: [ 'Assigned to me', 'Assigned to you, not yet resolved', 'fa-user', 50 ],
+		unassigned: [ 'Unassigned', 'Open issues nobody is assigned to', 'fa-inbox', 10 ],
+		reported: [ 'Reported by me', 'Issues you reported, not closed', 'fa-flag', 20 ],
+		resolved: [ 'Resolved', 'Resolved, not yet closed', 'fa-check', 80 ],
+		recent_mod: [ 'Recently modified', 'Changed in the last 30 days', 'fa-history', 30 ],
+		monitored: [ 'Monitored by me', 'Issues you are watching', 'fa-eye', 40 ]
+	};
+
+	function loadCardIds( available ) {
+		var ids = null;
+		try {
+			ids = JSON.parse( localStorage.getItem( CARDS_KEY ) );
+		} catch( e ) { /* missing or broken: use the default */ }
+		if( !Array.isArray( ids ) ) {
+			ids = DEFAULT_CARDS;
+		}
+		return ids.filter( function( id ) { return available.indexOf( id ) >= 0; } ).slice( 0, MAX_CARDS );
+	}
 
 	/*
 	 * Up to four dashboard cards above the tabs; clicking one opens its tab.
 	 * "Customize cards" picks which lists get a card, saved per browser.
 	 */
 	function addCards( column, ids, labels, counts, select ) {
-		var chosen = CARDS.chosen( ids );
+		var chosen = loadCardIds( ids );
 		var current = -1;
 
 		var grid = window.MTComponents.dashboardGrid();
@@ -31,7 +55,7 @@
 		var panel = document.createElement( 'fieldset' );
 		panel.className = 'mt-card-picker-panel';
 		var legend = document.createElement( 'legend' );
-		legend.textContent = 'Show up to ' + CARDS.max + ' cards';
+		legend.textContent = 'Show up to ' + MAX_CARDS + ' cards';
 		panel.appendChild( legend );
 		var checks = ids.map( function( id, i ) {
 			var label = document.createElement( 'label' );
@@ -58,7 +82,7 @@
 				if( chosen.indexOf( id ) < 0 ) {
 					return;
 				}
-				var text = CARDS.text[id] || [ labels[i], '', 'fa-list', 10 ];
+				var text = CARD_TEXT[id] || [ labels[i], '', 'fa-list', 10 ];
 				var card = window.MTComponents.dashboardCard( {
 					label: text[0],
 					value: counts[i] === null ? '–' : counts[i],
@@ -74,11 +98,11 @@
 			grid.parentNode.hidden = chosen.length === 0; // no cards: just the header with the picker
 			checks.forEach( function( box ) {
 				box.checked = chosen.indexOf( box.value ) >= 0;
-				box.disabled = !box.checked && chosen.length >= CARDS.max;
+				box.disabled = !box.checked && chosen.length >= MAX_CARDS;
 			} );
-			hint.textContent = chosen.length >= CARDS.max
-				? 'Maximum of ' + CARDS.max + ' reached. Untick one to choose another.'
-				: chosen.length + ' of ' + CARDS.max + ' shown.';
+			hint.textContent = chosen.length >= MAX_CARDS
+				? 'Maximum of ' + MAX_CARDS + ' reached. Untick one to choose another.'
+				: chosen.length + ' of ' + MAX_CARDS + ' shown.';
 			markCurrent( current );
 		}
 
@@ -93,7 +117,7 @@
 			// keep the tab order, not the click order
 			chosen = checks.filter( function( b ) { return b.checked; } ).map( function( b ) { return b.value; } );
 			try {
-				localStorage.setItem( CARDS.storageKey, JSON.stringify( chosen ) );
+				localStorage.setItem( CARDS_KEY, JSON.stringify( chosen ) );
 			} catch( e ) { /* not saved: lasts for this page only */ }
 			render();
 		} );
@@ -205,6 +229,12 @@
 		return table.element;
 	}
 
+	function totalFromBadge( box ) {
+		var badge = box.querySelector( '.widget-title .badge' );
+		var match = badge && badge.textContent.match( /\/\s*(\d+)/ );
+		return match ? parseInt( match[1], 10 ) : null;
+	}
+
 	function init() {
 		var row = document.querySelector( '.page-content > .row' );
 		var timeline = document.getElementById( 'timeline' );
@@ -230,7 +260,7 @@
 		var items = boxes.map( function( box ) {
 			var link = box.querySelector( '.widget-title a' );
 			var label = link ? link.textContent.trim() : box.id;
-			var count = CARDS.total( box );
+			var count = totalFromBadge( box );
 			ids.push( box.id );
 			labels.push( label );
 			counts.push( count );

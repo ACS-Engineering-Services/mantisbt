@@ -62,8 +62,34 @@ class ModernThemePlugin extends MantisPlugin {
 		}
 
 		if( basename( $_SERVER['SCRIPT_NAME'] ) == 'view_all_bug_page.php' ) {
+			# Quick stats for the dashboard cards view_issues_table.js adds; ints only, so safe in a script tag
+			echo '<script type="application/json" id="mt-issue-stats">' . json_encode( $this->issue_stats() ) . '</script>', "\n";
 			$t_version = filemtime( __DIR__ . '/files/view_issues_table.js' );
 			echo '<script defer src="' . plugin_file( 'view_issues_table.js' ) . '&amp;v=' . $t_version . '"></script>', "\n";
 		}
+	}
+
+	/**
+	 * Counts for the list View Issues shows: the user's current filter, as the page uses it.
+	 * Each extra condition is ANDed outside the filter's own conditions, so "any" filters stay right.
+	 * @return array total, open, unassigned and high (priority high or above), the last three unresolved
+	 */
+	function issue_stats() {
+		$t_query = new BugFilterQuery( filter_get_bug_rows_filter(), array( 'use_sticky' => true ) );
+		$t_open = '{bug}.status < ' . (int)config_get( 'bug_resolved_status_threshold' );
+		$t_stats = array( 'total' => (int)$t_query->get_bug_count() );
+		$t_parts = array(
+			'open' => array( $t_open ),
+			'unassigned' => array( $t_open, '{bug}.handler_id = 0' ),
+			'high' => array( $t_open, '{bug}.priority >= ' . HIGH ),
+		);
+		foreach( $t_parts as $t_key => $t_conditions ) {
+			$t_part = clone $t_query;
+			foreach( $t_conditions as $t_condition ) {
+				$t_part->add_fixed_where( $t_condition );
+			}
+			$t_stats[$t_key] = (int)$t_part->get_bug_count();
+		}
+		return $t_stats;
 	}
 }

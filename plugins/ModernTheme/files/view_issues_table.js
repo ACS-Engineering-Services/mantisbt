@@ -167,59 +167,32 @@
 	}
 
 	/*
-	 * Dashboard cards above the tables: the ones My View shows, with the same "Customize cards"
-	 * choice. Counts and links are read from My View's lists, fetched in the background, so they
-	 * always match My View. Clicking a card opens that list here.
+	 * Quick-view cards above the tables: counts for the whole list this page shows (every page of
+	 * it, not just the rows loaded here). ModernTheme.php counts them with the page's filter.
 	 */
+	var STAT_CARDS = [
+		[ 'total', 'Issues', 'In this list', 'fa-list', 50 ],
+		[ 'open', 'Open', 'Not yet resolved', 'fa-folder-open', 30 ],
+		[ 'unassigned', 'Unassigned', 'Open, nobody assigned', 'fa-inbox', 40 ],
+		[ 'high', 'High priority', 'Open, high priority or above', 'fa-exclamation-triangle', 10 ]
+	];
+
 	function addDashboard( before ) {
-		var C = window.MTComponents, cards = C.listCards;
-		if( !cards || !C.dashboardGrid ) {
+		var C = window.MTComponents;
+		var source = document.getElementById( 'mt-issue-stats' );
+		if( !source || !C.dashboardGrid ) {
 			return;
 		}
-		function cardFor( id, value, href, title ) {
-			var text = cards.text[id] || [ title, '', 'fa-list', 10 ];
-			return C.dashboardCard( {
-				label: text[0], value: value, caption: text[1], icon: text[2], status: text[3], href: href
-			} );
-		}
-		// Placeholders straight away, so the tables below don't jump down when the counts arrive
+		var stats = JSON.parse( source.textContent );
 		var grid = C.dashboardGrid();
-		cards.chosen( Object.keys( cards.text ) ).forEach( function( id ) {
-			grid.appendChild( cardFor( id, '–' ) );
+		STAT_CARDS.forEach( function( card ) {
+			grid.appendChild( C.dashboardCard( {
+				label: card[1], value: stats[card[0]], caption: card[2], icon: card[3], status: card[4]
+			} ) );
 		} );
-		var wrap = C.cardContent( { title: 'Dashboard', body: grid } );
+		var wrap = C.cardContent( { title: 'Quick view', body: grid } );
 		wrap.classList.add( 'mt-view-issues-cards' );
-		wrap.hidden = !grid.children.length;
 		before.parentNode.insertBefore( wrap, before );
-
-		fetch( 'my_view_page.php', { credentials: 'same-origin' } )
-			.then( function( response ) {
-				if( !response.ok ) {
-					throw new Error( 'My View: HTTP ' + response.status );
-				}
-				return response.text();
-			} )
-			.then( function( html ) {
-				var doc = new DOMParser().parseFromString( html, 'text/html' );
-				var boxes = {};
-				Array.prototype.forEach.call( doc.querySelectorAll( '.page-content .widget-box[id]' ), function( box ) {
-					if( box.id !== 'timeline' ) {
-						boxes[box.id] = box;
-					}
-				} );
-				grid.textContent = '';
-				// Lists the user can't see (e.g. "Assigned to me" without handle access) are not in My View either
-				cards.chosen( Object.keys( boxes ) ).forEach( function( id ) {
-					var link = boxes[id].querySelector( '.widget-title a' );
-					var total = cards.total( boxes[id] );
-					grid.appendChild( cardFor( id, total === null ? '–' : total,
-						link ? link.getAttribute( 'href' ) : null, link ? link.textContent.trim() : id ) );
-				} );
-				wrap.hidden = !grid.children.length;
-			} )
-			.catch( function( error ) {
-				console.warn( 'View Issues dashboard cards:', error ); // the placeholders stay
-			} );
 	}
 
 	if( document.readyState === 'loading' ) {
