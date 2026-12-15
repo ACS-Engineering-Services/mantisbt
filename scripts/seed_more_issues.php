@@ -87,6 +87,7 @@ foreach( project_get_all_rows() as $t_project ) {
 		continue;
 	}
 
+	$t_assigned = 0;
 	for( $i = 0; $i < $t_per_project; $i++ ) {
 		list( $t_status, $t_has_handler ) = $t_cycle[$i % count( $t_cycle )];
 		$t_cmd = new IssueAddCommand( array( 'payload' => array( 'issue' => array(
@@ -100,11 +101,13 @@ foreach( project_get_all_rows() as $t_project ) {
 		$t_result = $t_cmd->execute();
 		$t_bug_id = (int)$t_result['issue_id'];
 
-		# Round-robin, so every user gets their share of each list
-		bug_set_field( $t_bug_id, 'reporter_id', $t_reporters[$i % count( $t_reporters )] );
+		# Round-robin, so every user gets their share of each list. The reporter turn shifts by one
+		# every cycle: with 12 reporters and a 12-step cycle, one reporter would otherwise only get CLOSED
+		$t_turn = $i + intdiv( $i, count( $t_cycle ) );
+		bug_set_field( $t_bug_id, 'reporter_id', $t_reporters[$t_turn % count( $t_reporters )] );
 		bug_set_field( $t_bug_id, 'status', $t_status );
 		if( $t_has_handler ) {
-			bug_set_field( $t_bug_id, 'handler_id', $t_handlers[intdiv( $i, count( $t_cycle ) ) % count( $t_handlers )] );
+			bug_set_field( $t_bug_id, 'handler_id', $t_handlers[$t_assigned++ % count( $t_handlers )] );
 		}
 		if( $t_status >= RESOLVED ) {
 			bug_set_field( $t_bug_id, 'resolution', seed_pick( $t_resolutions ) );
