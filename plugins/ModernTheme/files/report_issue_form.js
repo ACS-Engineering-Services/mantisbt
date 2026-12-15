@@ -118,6 +118,16 @@
 		} );
 		parent.insertBefore( tabs.element, next );
 		tabs.select( 0 );
+
+		// Stock autofocus is Category, far down the New form on narrow screens: the page would jump
+		// past the tabs. Summary comes first here; common.js may focus before or after this runs.
+		var auto = form.querySelector( '.autofocus' ), summary = document.getElementById( 'summary' );
+		if( auto && summary ) {
+			auto.classList.remove( 'autofocus' );
+			summary.classList.add( 'autofocus' );
+			summary.focus( { preventScroll: true } );
+			window.scrollTo( 0, 0 );
+		}
 	}
 
 	if( document.readyState === 'loading' ) {
