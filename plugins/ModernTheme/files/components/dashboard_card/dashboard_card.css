@@ -101,3 +101,60 @@ button.mt-dash-card:hover {
 .mt-dash-card__icon:not([class*="status-"]) {
 	background-color: #e4e4e7;
 }
+
+/* Card picker (cardPicker in dashboard_card.js). Customize cards, top right in a card header;
+   its panel opens under the button. :root outranks ACE */
+:root .mt-card-picker {
+	position: relative;
+}
+:root .mt-card-picker > summary {
+	display: inline-block;
+	list-style: none;
+}
+:root .mt-card-picker > summary::-webkit-details-marker {
+	display: none;
+}
+:root .mt-card-picker-panel {
+	background: var(--mt-surface);
+	border: 1px solid var(--mt-border);
+	border-radius: var(--mt-radius-lg);
+	box-shadow: 0 4px 12px rgba(24, 24, 27, .12);
+	margin-top: 6px;
+	min-width: 240px;
+	padding: 10px 14px;
+	position: absolute;
+	right: 0;
+	text-align: left;
+	z-index: 20;
+}
+/* A legend normally sits on the fieldset border; floating it puts it inside the padded panel */
+:root .mt-card-picker-panel legend {
+	border: 0;
+	color: var(--mt-text-strong);
+	float: left;
+	font-size: 13px;
+	font-weight: 600;
+	margin: 0 0 6px;
+	padding: 0;
+	width: 100%;
+}
+:root .mt-card-picker-panel legend + label {
+	clear: both;
+}
+:root .mt-card-picker-panel label {
+	align-items: center;
+	color: var(--mt-text);
+	display: flex;
+	font-weight: 400;
+	gap: 8px;
+	margin: 0;
+	padding: 5px 0;
+}
+:root .mt-card-picker-panel label:has(input:disabled) {
+	color: var(--mt-faint);
+}
+:root .mt-card-picker-hint {
+	color: var(--mt-faint);
+	font-size: 12px;
+	margin: 6px 0 0;
+}

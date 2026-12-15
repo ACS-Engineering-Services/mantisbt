@@ -169,30 +169,54 @@
 	/*
 	 * Quick-view cards above the tables: counts for the whole list this page shows (every page of
 	 * it, not just the rows loaded here). ModernTheme.php counts them with the page's filter.
+	 * "Customize cards" picks which ones show, saved per browser.
 	 */
 	var STAT_CARDS = [
-		[ 'total', 'Issues', 'In this list', 'fa-list', 50 ],
+		// key from ModernTheme.php, label, caption, icon, status whose colour fills the tile
+		[ 'total', 'Issues', 'In this list', 'fa-list', 0 ],
 		[ 'open', 'Open', 'Not yet resolved', 'fa-folder-open', 30 ],
 		[ 'unassigned', 'Unassigned', 'Open, nobody assigned', 'fa-inbox', 40 ],
-		[ 'high', 'High priority', 'Open, high priority or above', 'fa-exclamation-triangle', 10 ]
+		[ 'high', 'High priority', 'Open, high priority or above', 'fa-exclamation-triangle', 10 ],
+		[ 'mine', 'Assigned to me', 'Open, assigned to you', 'fa-user', 50 ],
+		[ 'reported', 'Reported by me', 'You reported', 'fa-flag', 20 ],
+		[ 'feedback', 'Awaiting feedback', 'Status feedback', 'fa-comments', 20 ],
+		[ 'overdue', 'Overdue', 'Open, past the due date', 'fa-clock-o', 10 ],
+		[ 'resolved', 'Resolved', 'Resolved or closed', 'fa-check', 80 ]
 	];
 
 	function addDashboard( before ) {
 		var C = window.MTComponents;
 		var source = document.getElementById( 'mt-issue-stats' );
-		if( !source || !C.dashboardGrid ) {
+		if( !source || !C.dashboardGrid || !C.cardPicker ) {
 			return;
 		}
 		var stats = JSON.parse( source.textContent );
+		var cards = STAT_CARDS.filter( function( card ) { return card[0] in stats; } ); // overdue needs due date access
 		var grid = C.dashboardGrid();
-		STAT_CARDS.forEach( function( card ) {
-			grid.appendChild( C.dashboardCard( {
-				label: card[1], value: stats[card[0]], caption: card[2], icon: card[3], status: card[4]
-			} ) );
+		var picker = C.cardPicker( {
+			options: cards.map( function( card ) { return { id: card[0], label: card[1] }; } ),
+			defaults: [ 'total', 'open', 'unassigned', 'high' ],
+			storageKey: 'mt-viewissues-cards',
+			onChange: render
 		} );
-		var wrap = C.cardContent( { title: 'Quick view', body: grid } );
+		var wrap = C.cardContent( { title: 'Quick view', actions: [ picker.element ], body: grid } );
 		wrap.classList.add( 'mt-view-issues-cards' );
+
+		function render() {
+			var chosen = picker.chosen();
+			grid.textContent = '';
+			cards.forEach( function( card ) {
+				if( chosen.indexOf( card[0] ) >= 0 ) {
+					grid.appendChild( C.dashboardCard( {
+						label: card[1], value: stats[card[0]], caption: card[2], icon: card[3], status: card[4]
+					} ) );
+				}
+			} );
+			grid.parentNode.hidden = chosen.length === 0; // no cards: just the header with the picker
+		}
+
 		before.parentNode.insertBefore( wrap, before );
+		render();
 	}
 
 	if( document.readyState === 'loading' ) {

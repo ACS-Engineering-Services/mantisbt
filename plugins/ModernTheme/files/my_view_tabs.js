@@ -24,66 +24,34 @@
 		monitored: [ 'Monitored by me', 'Issues you are watching', 'fa-eye', 40 ]
 	};
 
-	function loadCardIds( available ) {
-		var ids = null;
-		try {
-			ids = JSON.parse( localStorage.getItem( CARDS_KEY ) );
-		} catch( e ) { /* missing or broken: use the default */ }
-		if( !Array.isArray( ids ) ) {
-			ids = DEFAULT_CARDS;
-		}
-		return ids.filter( function( id ) { return available.indexOf( id ) >= 0; } ).slice( 0, MAX_CARDS );
-	}
-
 	/*
 	 * Up to four dashboard cards above the tabs; clicking one opens its tab.
 	 * "Customize cards" picks which lists get a card, saved per browser.
 	 */
 	function addCards( column, ids, labels, counts, select ) {
-		var chosen = loadCardIds( ids );
+		var C = window.MTComponents;
 		var current = -1;
-
-		var grid = window.MTComponents.dashboardGrid();
-
-		// Picker: a <details> disclosure with one checkbox per list
-		var picker = document.createElement( 'details' );
-		picker.className = 'mt-card-picker';
-		var summary = document.createElement( 'summary' );
-		summary.className = 'btn btn-white btn-sm';
-		summary.innerHTML = '<i class="fa fa-sliders" aria-hidden="true"></i> Customize cards';
-		picker.appendChild( summary );
-		var panel = document.createElement( 'fieldset' );
-		panel.className = 'mt-card-picker-panel';
-		var legend = document.createElement( 'legend' );
-		legend.textContent = 'Show up to ' + MAX_CARDS + ' cards';
-		panel.appendChild( legend );
-		var checks = ids.map( function( id, i ) {
-			var label = document.createElement( 'label' );
-			var box = document.createElement( 'input' );
-			box.type = 'checkbox';
-			box.value = id;
-			label.appendChild( box );
-			label.appendChild( document.createTextNode( ' ' + labels[i] ) );
-			panel.appendChild( label );
-			return box;
+		var grid = C.dashboardGrid();
+		var picker = C.cardPicker( {
+			options: ids.map( function( id, i ) { return { id: id, label: labels[i] }; } ),
+			defaults: DEFAULT_CARDS,
+			storageKey: CARDS_KEY,
+			max: MAX_CARDS,
+			onChange: render
 		} );
-		var hint = document.createElement( 'p' );
-		hint.className = 'mt-card-picker-hint';
-		hint.setAttribute( 'aria-live', 'polite' );
-		panel.appendChild( hint );
-		picker.appendChild( panel );
 		// Customize cards goes top right, in the card header
-		var wrap = window.MTComponents.cardContent( { title: 'Dashboard', actions: [ picker ], body: grid } );
+		var wrap = C.cardContent( { title: 'Dashboard', actions: [ picker.element ], body: grid } );
 		wrap.classList.add( 'mt-myview-cards' );
 
 		function render() {
+			var chosen = picker.chosen();
 			grid.textContent = '';
 			ids.forEach( function( id, i ) {
 				if( chosen.indexOf( id ) < 0 ) {
 					return;
 				}
 				var text = CARD_TEXT[id] || [ labels[i], '', 'fa-list', 10 ];
-				var card = window.MTComponents.dashboardCard( {
+				var card = C.dashboardCard( {
 					label: text[0],
 					value: counts[i] === null ? '–' : counts[i],
 					caption: text[1],
@@ -96,13 +64,6 @@
 				grid.appendChild( card );
 			} );
 			grid.parentNode.hidden = chosen.length === 0; // no cards: just the header with the picker
-			checks.forEach( function( box ) {
-				box.checked = chosen.indexOf( box.value ) >= 0;
-				box.disabled = !box.checked && chosen.length >= MAX_CARDS;
-			} );
-			hint.textContent = chosen.length >= MAX_CARDS
-				? 'Maximum of ' + MAX_CARDS + ' reached. Untick one to choose another.'
-				: chosen.length + ' of ' + MAX_CARDS + ' shown.';
 			markCurrent( current );
 		}
 
@@ -112,26 +73,6 @@
 				card.classList.toggle( 'mt-dash-card--current', +card.dataset.index === index );
 			} );
 		}
-
-		panel.addEventListener( 'change', function() {
-			// keep the tab order, not the click order
-			chosen = checks.filter( function( b ) { return b.checked; } ).map( function( b ) { return b.value; } );
-			try {
-				localStorage.setItem( CARDS_KEY, JSON.stringify( chosen ) );
-			} catch( e ) { /* not saved: lasts for this page only */ }
-			render();
-		} );
-		picker.addEventListener( 'keydown', function( e ) {
-			if( e.key === 'Escape' && picker.open ) {
-				picker.open = false;
-				summary.focus();
-			}
-		} );
-		document.addEventListener( 'click', function( e ) {
-			if( picker.open && !picker.contains( e.target ) ) {
-				picker.open = false;
-			}
-		} );
 
 		column.insertBefore( wrap, column.firstChild );
 		render();

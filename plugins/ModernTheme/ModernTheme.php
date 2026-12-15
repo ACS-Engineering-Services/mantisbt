@@ -72,17 +72,28 @@ class ModernThemePlugin extends MantisPlugin {
 	/**
 	 * Counts for the list View Issues shows: the user's current filter, as the page uses it.
 	 * Each extra condition is ANDed outside the filter's own conditions, so "any" filters stay right.
-	 * @return array total, open, unassigned and high (priority high or above), the last three unresolved
+	 * @return array issue counts by key; view_issues_table.js has the label for each
 	 */
 	function issue_stats() {
 		$t_query = new BugFilterQuery( filter_get_bug_rows_filter(), array( 'use_sticky' => true ) );
-		$t_open = '{bug}.status < ' . (int)config_get( 'bug_resolved_status_threshold' );
+		$t_resolved = (int)config_get( 'bug_resolved_status_threshold' );
+		$t_open = '{bug}.status < ' . $t_resolved;
+		$t_user_id = (int)auth_get_current_user_id();
 		$t_stats = array( 'total' => (int)$t_query->get_bug_count() );
 		$t_parts = array(
 			'open' => array( $t_open ),
 			'unassigned' => array( $t_open, '{bug}.handler_id = 0' ),
 			'high' => array( $t_open, '{bug}.priority >= ' . HIGH ),
+			'mine' => array( $t_open, '{bug}.handler_id = ' . $t_user_id ),
+			'reported' => array( '{bug}.reporter_id = ' . $t_user_id ),
+			'feedback' => array( '{bug}.status = ' . FEEDBACK ),
+			'resolved' => array( '{bug}.status >= ' . $t_resolved ),
 		);
+		# Due dates are hidden below due_date_view_threshold, so only count overdue for users who see them
+		if( access_has_project_level( config_get( 'due_date_view_threshold' ) ) ) {
+			# A due date of 1 means none (date_get_null)
+			$t_parts['overdue'] = array( $t_open, '{bug}.due_date > 1', '{bug}.due_date < ' . time() );
+		}
 		foreach( $t_parts as $t_key => $t_conditions ) {
 			$t_part = clone $t_query;
 			foreach( $t_conditions as $t_condition ) {
