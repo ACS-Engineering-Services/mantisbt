@@ -20,6 +20,8 @@ class ModernThemePlugin extends MantisPlugin {
 	function init() {
 		# System name, shown in the sidebar, browser tab and login page; the Mantis logo files stay in place
 		config_set_global( 'window_title', 'AcsDcos' );
+		# Browser tab icon; relative, because core puts the install path in front
+		config_set_global( 'favicon_image', plugin_file( 'brand_favicon.png', true ) );
 	}
 
 	function hooks() {
