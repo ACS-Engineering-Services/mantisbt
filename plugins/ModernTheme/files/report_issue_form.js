@@ -8,18 +8,16 @@
 
 	// Rows go to a section by their key: the field label's "for", else the first control's id or name.
 	// Rows not listed (custom fields, plugin fields, clone relationship) go to "More details", so none is lost.
-	// top: the cards side by side at the top of the New form; the rest follow in one column
+	// grid: the section's fields sit side by side, several per row, to save space
 	var SECTIONS = [
-		{ title: 'Classification', top: true,
-			fields: [ 'category_id', 'severity', 'priority', 'reproducibility', 'eta', 'due_date', 'tag_string' ] },
-		{ title: 'Assignment', top: true, fields: [ 'handler_id', 'monitors', 'status', 'resolution', 'view_state' ] },
-		{ title: 'Versions', top: true, fields: [ 'product_version', 'build', 'target_version' ] },
-		{ title: 'Environment', top: true, fields: [ 'profile_id', 'platform' ] },
+		{ title: 'Details', grid: true, fields: [ 'category_id', 'severity', 'priority', 'reproducibility', 'eta', 'due_date',
+			'handler_id', 'monitors', 'status', 'resolution', 'view_state',
+			'product_version', 'build', 'target_version', 'tag_string', 'profile_id', 'platform' ] },
 		{ title: 'Describe the issue', fields: [ 'summary', 'description', 'steps_to_reproduce', 'additional_info' ] },
 		{ title: 'More details', fields: [] },
 		{ title: 'Attachments', fields: [ 'ufile[]' ] }
 	];
-	var MORE = 5;
+	var MORE = 2;
 	var FOOTER_FIELDS = [ 'report_stay' ];
 
 	function rowKey( tr ) {
@@ -79,13 +77,11 @@
 
 		var newForm = document.createElement( 'div' );
 		newForm.id = 'mt-report-new';
-		var top = document.createElement( 'div' );
-		top.className = 'mt-report-top';
-		newForm.appendChild( top );
 		SECTIONS.forEach( function( section, i ) {
 			var used = moves.some( function( move ) { return move.home === tables[i].tBodies[0]; } );
 			if( used ) { // a section shows only if the project uses one of its fields
-				( section.top ? top : newForm ).appendChild( C.cardContent( { title: section.title, body: tables[i] } ) );
+				tables[i].classList.toggle( 'mt-report-fields--grid', !!section.grid );
+				newForm.appendChild( C.cardContent( { title: section.title, body: tables[i] } ) );
 			}
 		} );
 
