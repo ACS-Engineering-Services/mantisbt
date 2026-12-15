@@ -3,42 +3,33 @@
 .mt-dash-grid {
 	display: grid;
 	gap: 12px;
-	grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+	grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
 }
 
-/* Slate palette; change these to recolor every card */
+/* Surface follows the theme (light/dark); the icon tile carries the colour */
 .mt-dash-card {
-	--mt-card-top: #1e293b;
-	--mt-card-bottom: #0f172a;
-	--mt-card-border: #273449;
-	--mt-card-label: #cbd5e1;
-	--mt-card-value: #ffffff;
-	--mt-card-caption: #94a3b8;
-
-	background: linear-gradient(180deg, var(--mt-card-top) 0%, var(--mt-card-bottom) 100%);
-	border: 1px solid var(--mt-card-border);
+	align-items: center;
+	background: var(--mt-surface, #fff);
+	border: 1px solid var(--mt-border, #e4e4e7);
 	border-radius: 12px;
-	box-shadow: 0 1px 3px rgba(15, 23, 42, .12);
-	color: var(--mt-card-value);
+	box-shadow: 0 1px 2px rgba(24, 24, 27, .04);
+	color: var(--mt-text-strong, #18181b);
 	display: flex;
-	flex-direction: column;
 	font: inherit;
-	gap: 6px;
-	min-height: 128px;
-	padding: 18px 20px;
+	gap: 14px;
+	padding: 14px 16px;
 	text-align: left;
 	text-decoration: none;
-	transition: transform .15s, box-shadow .15s;
+	transition: border-color .15s, box-shadow .15s;
 	width: 100%;
 }
 a.mt-dash-card:hover,
 a.mt-dash-card:focus,
 button.mt-dash-card:hover {
-	--mt-card-top: #243247;
-	box-shadow: 0 4px 12px rgba(15, 23, 42, .18);
-	color: var(--mt-card-value);
+	border-color: var(--mt-border-strong, #d4d4d8);
+	box-shadow: 0 4px 12px rgba(24, 24, 27, .08);
+	color: var(--mt-text-strong, #18181b);
 	text-decoration: none;
-	transform: translateY(-1px);
 }
 .mt-dash-card:focus-visible {
 	outline: 2px solid var(--mt-accent, #2563eb);
@@ -48,43 +39,65 @@ button.mt-dash-card:hover {
 	.mt-dash-card {
 		transition: none;
 	}
-	a.mt-dash-card:hover,
-	button.mt-dash-card:hover {
-		transform: none;
-	}
 }
 
+/* Background comes from a status-N-bg class (MantisBT status colours, all light tints), so the glyph stays dark */
+.mt-dash-card__icon {
+	align-items: center;
+	border-radius: 12px;
+	color: #1f2937;
+	display: inline-flex;
+	flex-shrink: 0;
+	font-size: 20px;
+	height: 48px;
+	justify-content: center;
+	width: 48px;
+}
+.mt-dash-card__body {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	min-width: 0;
+}
 .mt-dash-card__label {
-	color: var(--mt-card-label);
-	font-size: 12px;
-	font-weight: 600;
-	letter-spacing: .12em;
-	text-transform: uppercase;
-}
-.mt-dash-card__value {
-	font-size: 32px;
-	font-variant-numeric: tabular-nums;
-	font-weight: 700;
-	line-height: 1.1;
-	margin-top: auto;
-}
-.mt-dash-card__caption {
-	color: var(--mt-card-caption);
+	color: var(--mt-muted, #52525b);
 	font-size: 13px;
 	font-weight: 500;
+}
+.mt-dash-card__value {
+	font-size: 24px;
+	font-variant-numeric: tabular-nums;
+	font-weight: 700;
+	line-height: 1.15;
+}
+.mt-dash-card__caption {
+	color: var(--mt-faint, #71717a);
+	font-size: 12px;
 	line-height: 1.35;
 }
 
 @media (max-width: 767px) {
 	.mt-dash-grid {
-		grid-template-columns: repeat(2, minmax(0, 1fr));
 		gap: 8px;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
 	}
 	.mt-dash-card {
-		min-height: 104px;
-		padding: 14px;
+		align-items: flex-start;
+		flex-direction: column;
+		gap: 10px;
+		padding: 12px;
+	}
+	.mt-dash-card__icon {
+		font-size: 16px;
+		height: 36px;
+		width: 36px;
 	}
 	.mt-dash-card__value {
-		font-size: 26px;
+		font-size: 22px;
 	}
+}
+
+/* Tile without a status gets a neutral tint; status tiles keep the status-N-bg colour */
+.mt-dash-card__icon:not([class*="status-"]) {
+	background-color: #e4e4e7;
 }

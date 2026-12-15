@@ -12,14 +12,15 @@
 	var MAX_CARDS = 4;
 	var DEFAULT_CARDS = [ 'assigned', 'unassigned', 'resolved', 'recent_mod' ];
 
-	// Card text for MantisBT's built-in boxes; other boxes fall back to their title
+	// Label, caption, icon and status code per built-in box. The icon tile takes that
+	// status's configured colour ($g_status_colors). Other boxes fall back to their title.
 	var CARD_TEXT = {
-		assigned: [ 'Assigned to me', 'Assigned to you, not yet resolved' ],
-		unassigned: [ 'Unassigned', 'Open issues nobody is assigned to' ],
-		reported: [ 'Reported by me', 'Issues you reported, not closed' ],
-		resolved: [ 'Resolved', 'Resolved, not yet closed' ],
-		recent_mod: [ 'Recently modified', 'Changed in the last 30 days' ],
-		monitored: [ 'Monitored by me', 'Issues you are watching' ]
+		assigned: [ 'Assigned to me', 'Assigned to you, not yet resolved', 'fa-user', 50 ],
+		unassigned: [ 'Unassigned', 'Open issues nobody is assigned to', 'fa-inbox', 10 ],
+		reported: [ 'Reported by me', 'Issues you reported, not closed', 'fa-flag', 20 ],
+		resolved: [ 'Resolved', 'Resolved, not yet closed', 'fa-check', 80 ],
+		recent_mod: [ 'Recently modified', 'Changed in the last 30 days', 'fa-history', 30 ],
+		monitored: [ 'Monitored by me', 'Issues you are watching', 'fa-eye', 40 ]
 	};
 
 	function loadCardIds( available ) {
@@ -87,11 +88,13 @@
 				if( chosen.indexOf( id ) < 0 ) {
 					return;
 				}
-				var text = CARD_TEXT[id] || [ tabs[i].firstChild.textContent, '' ];
+				var text = CARD_TEXT[id] || [ tabs[i].firstChild.textContent, '', 'fa-list', 10 ];
 				var card = window.MTComponents.dashboardCard( {
 					label: text[0],
 					value: counts[i] === null ? '–' : counts[i],
 					caption: text[1],
+					icon: text[2],
+					status: text[3],
 					onClick: function() { select( i, false ); }
 				} );
 				card.setAttribute( 'aria-controls', id );
