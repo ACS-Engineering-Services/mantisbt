@@ -69,8 +69,11 @@ function seed_users_with( $p_threshold, $p_project_id, array $p_user_ids ) {
 	} ) );
 }
 
-$t_all_users = array_map( 'intval', array_column( db_fetch_all_rows( db_query(
-	'SELECT id FROM {user} WHERE enabled=' . db_param(), array( true ) ) ), 'id' ) );
+$t_all_users = array();
+$t_query = db_query( 'SELECT id FROM {user} WHERE enabled=' . db_param(), array( 1 ) );
+while( $t_row = db_fetch_array( $t_query ) ) {
+	$t_all_users[] = (int)$t_row['id'];
+}
 
 $t_total = 0;
 foreach( project_get_all_rows() as $t_project ) {
