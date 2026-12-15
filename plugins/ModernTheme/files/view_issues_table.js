@@ -10,6 +10,9 @@
 	var FILTER_COLUMNS = [ 'priority', 'severity', 'status', 'category', 'resolution', 'handler-id',
 		'reporter-id', 'project-id', 'view-state', 'version', 'fixed-in-version', 'target-version' ];
 
+	// Labels for the stock list's icon-only headers
+	var SHORT_LABELS = { 'bugnotes-count': 'Notes', attachments: 'Files' };
+
 	function columnName( cell ) {
 		var match = cell.className.match( /\bcolumn-([\w-]+)/ );
 		return match ? match[1] : '';
@@ -47,7 +50,7 @@
 				return;
 			}
 			var titled = th.querySelector( '[title]' );
-			var label = th.textContent.trim() || ( titled ? titled.title : '' );
+			var label = th.textContent.trim() || SHORT_LABELS[name] || ( titled ? titled.title : '' );
 			columns.push( {
 				key: name || 'col' + index,
 				index: index,
