@@ -175,6 +175,13 @@
 :root .widget-box:not(.widget-color-red) > .widget-header > .widget-title {
 	font-weight: 600;
 }
+/* Title links (My View, Change Log, Roadmap) use ACE's .white, made for the old blue header */
+:root .widget-box:not(.widget-color-red) > .widget-header .white {
+	color: var(--mt-text-strong) !important;
+}
+:root .widget-box:not(.widget-color-red) > .widget-header a.white:hover {
+	color: var(--mt-accent) !important;
+}
 :root .widget-box:not(.widget-color-red) > .widget-header .ace-icon,
 :root .widget-box:not(.widget-color-red) > .widget-header .widget-toolbar > a,
 :root .widget-box:not(.widget-color-red) > .widget-header [data-action] {
