@@ -1,0 +1,29 @@
+<?php
+# MantisBT - A PHP based bugtracking system
+# Licensed under the MantisBT license
+
+/**
+ * Modern Theme plugin
+ *
+ * Restyles the stock Bootstrap/ACE layout with one stylesheet loaded after
+ * the core CSS. No page markup is changed, so disabling the plugin restores
+ * the original look.
+ */
+class ModernThemePlugin extends MantisPlugin {
+	function register() {
+		$this->name = 'Modern Theme';
+		$this->description = 'A lighter, cleaner look for MantisBT. CSS only.';
+		$this->version = '1.0.0';
+		$this->requires = array( 'MantisCore' => '2.0.0' );
+	}
+
+	function hooks() {
+		return array( 'EVENT_LAYOUT_RESOURCES' => 'resources' );
+	}
+
+	function resources() {
+		# Version param busts the browser cache whenever theme.css is edited
+		$t_version = filemtime( __DIR__ . '/files/theme.css' );
+		echo '<link rel="stylesheet" href="' . plugin_file( 'theme.css' ) . '&amp;v=' . $t_version . '" />', "\n";
+	}
+}

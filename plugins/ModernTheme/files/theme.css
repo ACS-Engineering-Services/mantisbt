@@ -1,0 +1,402 @@
+/*
+ * Modern Theme for MantisBT
+ * Loaded after bootstrap + ace, so equal-specificity rules win by order.
+ * Selectors start with :root to outrank ACE's two-class rules; the
+ * !important flags only appear where ACE itself uses !important.
+ */
+
+:root {
+	--mt-bg: #f4f4f5;
+	--mt-surface: #ffffff;
+	--mt-subtle: #fafafa;
+	--mt-hover: #f4f4f5;
+	--mt-border: #e4e4e7;
+	--mt-border-strong: #d4d4d8;
+	--mt-text: #27272a;
+	--mt-text-strong: #18181b;
+	--mt-muted: #52525b;
+	--mt-faint: #71717a;
+	--mt-accent: #2563eb;
+	--mt-accent-hover: #1d4ed8;
+	--mt-primary: #18181b;
+	--mt-primary-hover: #3f3f46;
+	--mt-radius: 6px;
+	--mt-radius-lg: 10px;
+	--mt-shadow: 0 1px 2px rgba(24, 24, 27, .06);
+}
+
+/* ---------- Page ---------- */
+
+:root body,
+:root .main-content,
+:root .page-content {
+	background-color: var(--mt-bg);
+}
+/* Shorthand also drops skin-3's striped gradient */
+:root .skin-3 .main-container:before {
+	background: var(--mt-bg);
+}
+:root body {
+	color: var(--mt-text);
+	-webkit-font-smoothing: antialiased;
+}
+:root a {
+	color: var(--mt-accent);
+}
+:root a:hover,
+:root a:focus {
+	color: var(--mt-accent-hover);
+}
+:root a:focus-visible,
+:root .btn:focus-visible {
+	outline: 2px solid var(--mt-accent);
+	outline-offset: 2px;
+}
+
+/* ---------- Top bar ---------- */
+
+:root .skin-3 #navbar {
+	background: var(--mt-surface);
+	border-bottom: 1px solid var(--mt-border);
+	box-shadow: none;
+}
+:root .skin-3 #navbar .navbar-brand {
+	color: var(--mt-text-strong);
+	font-weight: 600;
+}
+:root .skin-3 #navbar .ace-nav > li {
+	border-left: 0;
+}
+:root .skin-3 #navbar .ace-nav > li > a {
+	background-color: transparent;
+	color: var(--mt-text);
+	text-shadow: none;
+}
+:root .skin-3 #navbar .ace-nav > li > a:hover,
+:root .skin-3 #navbar .ace-nav > li.open > a {
+	background-color: var(--mt-hover);
+	color: var(--mt-text-strong);
+}
+/* ace-mantis.css sets the phone toggles grey with !important */
+:root .skin-3 #navbar .navbar-toggle {
+	background-color: transparent !important;
+	border-radius: var(--mt-radius);
+}
+:root .skin-3 #navbar .navbar-toggle:hover {
+	background-color: var(--mt-hover) !important;
+}
+:root .skin-3 #navbar .navbar-toggle .icon-bar {
+	background-color: var(--mt-text);
+}
+:root .skin-3 #navbar .navbar-toggle .ace-icon {
+	color: var(--mt-text) !important;
+}
+
+/* ---------- Sidebar ---------- */
+
+:root .skin-3 .sidebar {
+	background-color: var(--mt-surface);
+	border-color: var(--mt-border);
+}
+:root .skin-3 .nav-list > li {
+	border-color: var(--mt-surface);
+}
+:root .skin-3 .nav-list > li > a {
+	background-color: var(--mt-surface);
+	color: var(--mt-muted);
+}
+:root .skin-3 .nav-list > li:hover > a,
+:root .skin-3 .nav-list > li > a:focus {
+	background-color: var(--mt-hover);
+	color: var(--mt-text-strong);
+}
+:root .skin-3 .nav-list > li.active > a,
+:root .skin-3 .nav-list > li.active > a > .menu-icon {
+	background-color: var(--mt-hover) !important;
+	color: var(--mt-text-strong) !important;
+	font-weight: 600;
+}
+:root .skin-3 .sidebar.menu-min .nav-list > li.active > a > .menu-text {
+	background-color: var(--mt-hover);
+}
+/* Current page marker (left bar): keeps showing when the sidebar is collapsed to icons */
+:root .skin-3 .nav-list > li.active:before {
+	background-color: var(--mt-accent) !important;
+}
+:root .skin-3 .nav-list > li.active > a:before,
+:root .skin-3 .nav-list > li.active > a:after {
+	display: none;
+}
+:root .skin-3 .sidebar-toggle {
+	background-color: var(--mt-surface);
+	border-color: var(--mt-border);
+}
+:root .skin-3 .sidebar-toggle > .ace-icon {
+	background-color: var(--mt-surface);
+	border-color: var(--mt-border-strong);
+	color: var(--mt-faint);
+}
+
+/* ---------- Breadcrumb bar ---------- */
+
+:root .skin-3 .breadcrumbs {
+	background-color: var(--mt-surface);
+	border-style: solid;
+	border-color: var(--mt-border);
+	border-width: 0 0 1px;
+	box-shadow: none;
+}
+:root .nav-search .nav-search-input {
+	border-color: var(--mt-border-strong);
+	border-radius: var(--mt-radius) !important;
+	color: var(--mt-text);
+}
+:root .nav-search .nav-search-icon {
+	color: var(--mt-faint);
+}
+
+/* ---------- Cards (widget boxes) ---------- */
+
+:root .widget-box:not(.widget-color-red) {
+	background-color: var(--mt-surface);
+	border: 1px solid var(--mt-border);
+	border-radius: var(--mt-radius-lg);
+	box-shadow: var(--mt-shadow);
+}
+:root .widget-box:not(.widget-color-red) > .widget-header {
+	background: var(--mt-surface);
+	border-color: var(--mt-border);
+	border-radius: var(--mt-radius-lg) var(--mt-radius-lg) 0 0;
+	color: var(--mt-text-strong);
+}
+:root .widget-box.collapsed:not(.widget-color-red) > .widget-header {
+	border-radius: var(--mt-radius-lg);
+}
+:root .widget-box:not(.widget-color-red) > .widget-header > .widget-title {
+	font-weight: 600;
+}
+:root .widget-box:not(.widget-color-red) > .widget-header .ace-icon,
+:root .widget-box:not(.widget-color-red) > .widget-header .widget-toolbar > a,
+:root .widget-box:not(.widget-color-red) > .widget-header [data-action] {
+	color: var(--mt-faint);
+	text-shadow: none;
+}
+:root .widget-box:not(.widget-color-red) > .widget-header [data-action]:hover {
+	color: var(--mt-text-strong);
+}
+:root .widget-box > .widget-body {
+	background-color: transparent;
+	border-radius: 0 0 var(--mt-radius-lg) var(--mt-radius-lg);
+}
+:root .widget-header .badge,
+:root .badge:not([class*="badge-"]) {
+	background-color: var(--mt-hover);
+	color: var(--mt-muted);
+	font-weight: 600;
+}
+:root .widget-toolbox {
+	background-color: var(--mt-subtle);
+	border-color: var(--mt-border);
+}
+:root .widget-body > .widget-toolbox:last-child,
+:root .widget-main > .widget-toolbox:last-child {
+	border-radius: 0 0 var(--mt-radius-lg) var(--mt-radius-lg);
+}
+
+/* ---------- Tables ---------- */
+
+:root .table > thead > tr {
+	background: var(--mt-subtle);
+	background-image: none;
+	color: var(--mt-muted);
+}
+:root .table > thead > tr > th,
+:root .table > thead > tr > th a {
+	color: var(--mt-muted);
+	font-weight: 600;
+}
+:root .table-bordered,
+:root .table-bordered > thead > tr > th,
+:root .table-bordered > tbody > tr > th,
+:root .table-bordered > tbody > tr > td,
+:root .table-bordered > tfoot > tr > td,
+:root .table > thead > tr > th,
+:root .table > tbody > tr > td,
+:root .table > tbody > tr > th {
+	border-color: var(--mt-border);
+}
+:root .table-striped > tbody > tr:nth-of-type(odd) {
+	background-color: var(--mt-subtle);
+}
+:root .table-hover > tbody > tr:hover {
+	background-color: var(--mt-hover);
+}
+
+/* ---------- Buttons ---------- */
+
+:root .btn {
+	border-width: 1px;
+	border-radius: var(--mt-radius) !important;
+	font-weight: 500;
+	text-shadow: none !important;
+	transition: background-color .15s, border-color .15s, color .15s;
+}
+:root .btn-primary:not(.btn-white),
+:root .btn-primary:not(.btn-white):focus {
+	background-color: var(--mt-primary) !important;
+	border-color: var(--mt-primary);
+	color: #fff !important;
+}
+:root .btn-primary:not(.btn-white):hover,
+:root .btn-primary:not(.btn-white):active {
+	background-color: var(--mt-primary-hover) !important;
+	border-color: var(--mt-primary-hover);
+}
+:root .btn.btn-white,
+:root .btn.btn-white:focus {
+	background-color: var(--mt-surface) !important;
+	border-color: var(--mt-border-strong);
+	color: var(--mt-text) !important;
+}
+:root .btn.btn-white:hover,
+:root .btn.btn-white:active,
+:root .open > .btn.btn-white.dropdown-toggle {
+	background-color: var(--mt-hover) !important;
+	border-color: var(--mt-border-strong);
+	color: var(--mt-text-strong) !important;
+}
+
+/* ---------- Form fields ---------- */
+
+:root .form-control,
+:root select,
+:root textarea,
+:root input[type="text"],
+:root input[type="password"],
+:root input[type="email"],
+:root input[type="url"],
+:root input[type="search"],
+:root input[type="tel"],
+:root input[type="number"],
+:root input[type="date"],
+:root input[type="datetime-local"] {
+	border-color: var(--mt-border-strong);
+	border-radius: var(--mt-radius) !important;
+	color: var(--mt-text);
+}
+:root .form-control:focus,
+:root select:focus,
+:root textarea:focus,
+:root input:not([type="checkbox"]):not([type="radio"]):focus {
+	border-color: var(--mt-accent);
+	outline: 1px solid var(--mt-accent);
+	outline-offset: 0;
+	color: var(--mt-text-strong);
+}
+
+/* ---------- Menus, tabs, pagination, alerts ---------- */
+
+:root .dropdown-menu {
+	border-color: var(--mt-border);
+	border-radius: var(--mt-radius);
+	box-shadow: 0 4px 12px rgba(24, 24, 27, .08);
+	padding: 4px;
+}
+:root .dropdown-menu > li > a {
+	border-radius: 4px;
+	color: var(--mt-text);
+}
+:root .dropdown-menu > li > a:hover,
+:root .dropdown-menu > li > a:focus,
+:root .dropdown-menu > li:hover > a {
+	background-color: var(--mt-hover) !important;
+	color: var(--mt-text-strong) !important;
+}
+:root .nav-tabs {
+	border-color: var(--mt-border);
+}
+:root .nav-tabs > li > a {
+	background-color: var(--mt-subtle);
+	border-color: var(--mt-border);
+	color: var(--mt-muted);
+}
+:root .nav-tabs > li > a:hover {
+	background-color: var(--mt-surface);
+	color: var(--mt-text-strong);
+}
+:root .nav-tabs > li.active > a,
+:root .nav-tabs > li.active > a:hover,
+:root .nav-tabs > li.active > a:focus {
+	background-color: var(--mt-surface);
+	border-color: var(--mt-border);
+	border-top: 2px solid var(--mt-accent);
+	color: var(--mt-text-strong);
+}
+:root .pagination > li > a,
+:root .pagination > li > span {
+	border-color: var(--mt-border);
+	color: var(--mt-text);
+}
+:root .pagination > .active > a,
+:root .pagination > .active > span {
+	background-color: var(--mt-primary);
+	border-color: var(--mt-primary);
+	color: #fff;
+}
+:root .alert {
+	border-radius: var(--mt-radius);
+}
+:root .page-header {
+	border-bottom-color: var(--mt-border);
+}
+:root .page-header h1 {
+	color: var(--mt-text-strong);
+}
+
+/* ---------- Footer ---------- */
+
+:root .footer .footer-inner .footer-content {
+	background-color: transparent;
+	border-top: 1px solid var(--mt-border);
+}
+
+/* ---------- Login / signup pages ---------- */
+
+/* ace-mantis.css forces white here with !important */
+:root .login-layout.light-login {
+	background: var(--mt-bg) !important;
+}
+:root .login-layout .widget-box {
+	background-color: var(--mt-surface);
+	border: 1px solid var(--mt-border);
+	border-radius: var(--mt-radius-lg);
+	box-shadow: var(--mt-shadow);
+	padding: 0;
+}
+:root .login-layout .widget-box .widget-main {
+	background-color: var(--mt-surface);
+	border-radius: var(--mt-radius-lg) var(--mt-radius-lg) 0 0;
+}
+:root .login-layout .widget-box .widget-main .header {
+	border-bottom-color: var(--mt-border);
+	color: var(--mt-text-strong);
+}
+:root .login-layout .widget-box .toolbar {
+	background: var(--mt-subtle);
+	border-top: 1px solid var(--mt-border);
+	border-radius: 0 0 var(--mt-radius-lg) var(--mt-radius-lg);
+}
+:root .login-layout .widget-box .toolbar a {
+	color: var(--mt-accent);
+	text-shadow: none;
+}
+:root .login-layout .btn,
+:root .login-layout .btn:focus {
+	background-color: var(--mt-primary) !important;
+	border-color: var(--mt-primary);
+	color: #fff !important;
+}
+:root .login-layout .btn:hover {
+	background-color: var(--mt-primary-hover) !important;
+	border-color: var(--mt-primary-hover);
+}
