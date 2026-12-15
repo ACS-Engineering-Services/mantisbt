@@ -1158,8 +1158,42 @@
    one column of cards, label above field. Details packs its fields several to a row */
 :root .mt-report-fields.mt-report-fields--grid > tbody {
 	display: grid;
-	gap: 0 16px;
-	grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+	gap: 4px 16px;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+@media (max-width: 1199px) {
+	:root .mt-report-fields.mt-report-fields--grid > tbody {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+/* Tags and Environment take two places; their own inputs sit side by side */
+:root .mt-report-fields--grid > tbody > tr.mt-report-wide {
+	grid-column: span 2;
+}
+:root .mt-report-fields--grid > tbody > tr.mt-report-wide > td {
+	align-items: center;
+	display: grid;
+	gap: 0 8px;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+:root .mt-report-fields--grid > tbody > tr.mt-report-wide > td > label,
+:root .mt-report-fields--grid > tbody > tr.mt-report-wide > td > div {
+	grid-column: 1 / -1;
+}
+:root .mt-report-fields--grid tr.mt-report-wide td table tbody {
+	display: grid;
+	gap: 0 8px;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+@media (max-width: 767px) {
+	:root .mt-report-fields.mt-report-fields--grid > tbody,
+	:root .mt-report-fields--grid > tbody > tr.mt-report-wide > td,
+	:root .mt-report-fields--grid tr.mt-report-wide td table tbody {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	:root .mt-report-fields--grid > tbody > tr.mt-report-wide {
+		grid-column: auto;
+	}
 }
 #mt-report-new > * + * {
 	margin-top: 16px;

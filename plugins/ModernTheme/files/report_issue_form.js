@@ -8,11 +8,13 @@
 
 	// Rows go to a section by their key: the field label's "for", else the first control's id or name.
 	// Rows not listed (custom fields, plugin fields, clone relationship) go to "More details", so none is lost.
-	// grid: the section's fields sit side by side, several per row, to save space
+	// grid: the section's fields sit side by side, 4 to a row on wide screens; wide: fields that take two places
 	var SECTIONS = [
-		{ title: 'Details', grid: true, fields: [ 'category_id', 'severity', 'priority', 'reproducibility', 'eta', 'due_date',
-			'handler_id', 'monitors', 'status', 'resolution', 'view_state',
-			'product_version', 'build', 'target_version', 'tag_string', 'profile_id', 'platform' ] },
+		{ title: 'Details', grid: true, wide: [ 'tag_string', 'profile_id', 'platform' ], fields: [
+			'category_id', 'severity', 'priority', 'reproducibility',
+			'handler_id', 'product_version', 'target_version', 'view_state',
+			'eta', 'due_date', 'build', 'monitors', 'status', 'resolution', // shown only on some setups
+			'tag_string', 'profile_id', 'platform' ] },
 		{ title: 'Describe the issue', fields: [ 'summary', 'description', 'steps_to_reproduce', 'additional_info' ] },
 		{ title: 'More details', fields: [] },
 		{ title: 'Attachments', fields: [ 'ufile[]' ] }
@@ -69,6 +71,7 @@
 					if( section.fields.indexOf( key ) >= 0 ) {
 						index = i;
 						rank = section.fields.indexOf( key );
+						tr.classList.toggle( 'mt-report-wide', ( section.wide || [] ).indexOf( key ) >= 0 );
 					}
 				} );
 				track( tr, tables[index].tBodies[0], rank );
