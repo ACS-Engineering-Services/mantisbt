@@ -521,6 +521,10 @@
 		flex: 1;
 		min-height: 0;
 	}
+	/* The card has a height here, so its data table fills it instead of stopping at 60vh */
+	:root .mt-myview .mt-tabpanels {
+		--mt-dt-height: none;
+	}
 	:root .mt-myview .mt-myview-timeline-col #timeline {
 		display: flex;
 		flex: 1;

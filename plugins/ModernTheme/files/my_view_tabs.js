@@ -153,14 +153,15 @@
 	}
 
 	/*
-	 * Swap a box's two-column issue list (ID cell and summary cell per issue) for a data
-	 * table with one column per detail, so each can be sorted, searched and filtered.
+	 * Build a data table from a box's two-column issue list (ID cell and summary cell per
+	 * issue), with one column per detail, so each can be sorted, searched and filtered.
+	 * Returns the table element, or null when the box has no issues.
 	 */
 	function toDataTable( box, label ) {
 		var wrap = box.querySelector( '.table-responsive' );
 		var trs = wrap ? wrap.querySelectorAll( 'tr.my-buglist-bug' ) : [];
 		if( !trs.length ) {
-			return;
+			return null;
 		}
 		var rows = Array.prototype.map.call( trs, function( tr ) {
 			var idCell = tr.cells[0], sumCell = tr.cells[1];
@@ -225,7 +226,7 @@
 		}
 
 		var table = window.MTComponents.dataTable( { label: label, columns: columns, rows: rows, pageSize: 10 } );
-		wrap.parentNode.replaceChild( table.element, wrap );
+		return table.element;
 	}
 
 	function totalFromBadge( box ) {
@@ -279,8 +280,12 @@
 				if( table ) {
 					table.hidden = true;
 				}
-			} else if( C.dataTable ) {
-				toDataTable( box, label );
+			}
+			// The data table goes straight into the card body, which lets it own the scrolling;
+			// the stock box it was built from is no longer needed
+			var content = count !== 0 && C.dataTable ? toDataTable( box, label ) : null;
+			if( content ) {
+				box.parentNode.removeChild( box );
 			}
 
 			var actions = [];
@@ -291,7 +296,7 @@
 				viewAll.textContent = 'View Issues';
 				actions.push( viewAll );
 			}
-			var panel = C.cardContent( { title: label, actions: actions, body: box } );
+			var panel = C.cardContent( { title: label, actions: actions, body: content || box } );
 			panel.id = PANEL_PREFIX + box.id;
 			return { label: label, count: count, panel: panel };
 		} );

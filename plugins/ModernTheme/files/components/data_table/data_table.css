@@ -1,15 +1,31 @@
 /* Data table component, see data_table.js for usage */
 
+/*
+ * Scrolling: toolbar and footer stay put and only the rows scroll, the same everywhere.
+ * The row area grows up to --mt-dt-height (default 60vh) and shrinks when its container is
+ * shorter. Inside a card (MTComponents.cardContent), the table is the card's only scroller:
+ * give the card a height and set --mt-dt-height: none to make the table fill it exactly.
+ */
 .mt-data-table {
 	display: flex;
 	flex-direction: column;
+	min-height: 0;
 	min-width: 0;
+}
+.mt-card-content__body:has(> .mt-data-table) {
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
+}
+.mt-card-content__body > .mt-data-table {
+	flex: 1 1 auto;
 }
 
 /* Toolbar: search left, Filter right */
 .mt-dt-toolbar {
 	align-items: center;
 	display: flex;
+	flex-shrink: 0;
 	flex-wrap: wrap;
 	gap: 8px;
 	justify-content: space-between;
@@ -105,10 +121,11 @@
 }
 
 /* Table */
-/* Toolbar and footer stay put; only the rows scroll between them. Set --mt-dt-height to change the cap */
 .mt-dt-scroll {
 	border-top: 1px solid var(--mt-border, #e4e4e7);
+	flex: 1 1 auto;
 	max-height: var(--mt-dt-height, 60vh);
+	min-height: 0;
 	overflow: auto;
 }
 .mt-data-table .mt-dt-table {
@@ -186,6 +203,7 @@
 /* Footer: rows per page, range, page buttons */
 .mt-dt-footer {
 	align-items: center;
+	flex-shrink: 0;
 	border-top: 1px solid var(--mt-border, #e4e4e7);
 	color: var(--mt-muted, #52525b);
 	display: flex;
