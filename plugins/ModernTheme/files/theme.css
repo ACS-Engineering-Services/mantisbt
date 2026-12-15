@@ -407,3 +407,117 @@
 	background-color: var(--mt-primary-hover) !important;
 	border-color: var(--mt-primary-hover);
 }
+
+/* ---------- My View: tabs (my_view_tabs.js adds these classes) ---------- */
+
+:root .mt-tabbar {
+	align-items: flex-start;
+	display: flex;
+	gap: 8px;
+	margin-bottom: 10px;
+}
+/* Wraps to a second row when the column is too narrow, so no tab is hidden */
+:root .mt-tabs {
+	background: #e4e4e7;
+	border-radius: var(--mt-radius-lg);
+	display: inline-flex;
+	flex-wrap: wrap;
+	gap: 2px;
+	padding: 4px;
+}
+:root .mt-tab {
+	align-items: center;
+	background: transparent;
+	border: 0;
+	border-radius: 7px;
+	color: var(--mt-muted);
+	display: inline-flex;
+	flex-shrink: 0;
+	font-weight: 500;
+	gap: 6px;
+	padding: 6px 12px;
+	white-space: nowrap;
+}
+:root .mt-tab:hover {
+	color: var(--mt-text-strong);
+}
+:root .mt-tab[aria-selected="true"] {
+	background: var(--mt-surface);
+	box-shadow: var(--mt-shadow);
+	color: var(--mt-text-strong);
+	font-weight: 600;
+}
+:root .mt-tab:focus-visible {
+	outline: 2px solid var(--mt-accent);
+	outline-offset: 1px;
+}
+:root .mt-tab-count {
+	background: #dbeafe;
+	border-radius: 999px;
+	color: #1d4ed8;
+	font-size: 12px;
+	font-weight: 600;
+	line-height: 1;
+	min-width: 22px;
+	padding: 4px 7px;
+	text-align: center;
+}
+:root .mt-tab-count-zero {
+	background: var(--mt-hover);
+	color: var(--mt-faint);
+}
+:root .mt-tabs-viewall {
+	flex-shrink: 0;
+	margin-left: auto;
+}
+/* The tab already names the list, so the box header is not needed */
+:root .mt-tabpanels > .widget-box > .widget-header {
+	display: none;
+}
+:root .mt-tabpanels > .widget-box > .widget-body {
+	border-radius: var(--mt-radius-lg);
+}
+:root .mt-tabpanels > .widget-box:focus-visible {
+	outline: 2px solid var(--mt-accent);
+	outline-offset: 2px;
+}
+:root .mt-tab-empty {
+	color: var(--mt-faint);
+	margin: 0;
+	padding: 24px 16px;
+	text-align: center;
+}
+:root .mt-myview-timeline-col #timeline > .widget-header .widget-toolbar > [data-action="collapse"] {
+	display: none;
+}
+
+/* Desktop: fill the screen; the tab content and the timeline scroll inside */
+@media (min-width: 992px) {
+	:root .mt-myview .page-content > .row {
+		height: calc(100vh - var(--mt-row-top, 100px) - 12px);
+		min-height: 360px;
+	}
+	:root .mt-myview .mt-myview-tabs-col,
+	:root .mt-myview .mt-myview-timeline-col {
+		display: flex;
+		flex-direction: column;
+		height: 100%;
+	}
+	:root .mt-myview .mt-tabpanels {
+		flex: 1;
+		min-height: 0;
+		overflow-y: auto;
+	}
+	:root .mt-myview .mt-myview-timeline-col #timeline {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		margin: 0;
+		min-height: 0;
+	}
+	:root .mt-myview .mt-myview-timeline-col #timeline > .widget-body {
+		flex: 1;
+		min-height: 0;
+		overflow-y: auto;
+	}
+}

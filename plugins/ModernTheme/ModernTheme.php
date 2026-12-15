@@ -25,5 +25,10 @@ class ModernThemePlugin extends MantisPlugin {
 		# Version param busts the browser cache whenever theme.css is edited
 		$t_version = filemtime( __DIR__ . '/files/theme.css' );
 		echo '<link rel="stylesheet" href="' . plugin_file( 'theme.css' ) . '&amp;v=' . $t_version . '" />', "\n";
+
+		if( basename( $_SERVER['SCRIPT_NAME'] ) == 'my_view_page.php' ) {
+			$t_version = filemtime( __DIR__ . '/files/my_view_tabs.js' );
+			echo '<script defer src="' . plugin_file( 'my_view_tabs.js' ) . '&amp;v=' . $t_version . '"></script>', "\n";
+		}
 	}
 }
