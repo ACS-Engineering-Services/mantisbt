@@ -297,7 +297,7 @@
 	}
 
 	/*
-	 * Login, signup and password pages: the ACS Track logo and the form share one card content
+	 * Login, signup and password pages: the AcsDcos logo and the form share one card content
 	 * (the logo sits outside the form box in MantisBT's markup).
 	 */
 	function addLoginCard() {

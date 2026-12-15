@@ -401,9 +401,9 @@
 
 /* ---------- Login / signup pages ---------- */
 
-/* ACS Track wordmark replaces the Mantis logo image. White plate: the image has a white background */
+/* AcsDcos wordmark replaces the Mantis logo image. White plate: the image has a white background */
 :root .login-logo:before {
-	aspect-ratio: 525 / 115;
+	aspect-ratio: 800 / 161;
 	background: #fff var(--mt-brand-logo) center / contain no-repeat;
 	border-radius: var(--mt-radius-lg);
 	content: "";
@@ -802,7 +802,7 @@
 		top: 0;
 		width: var(--mt-sidebar-w);
 	}
-	/* ACS Track icon (ModernTheme.php sets --mt-brand-icon); the radius trims the image's white corners */
+	/* AcsDcos icon (ModernTheme.php sets --mt-brand-icon); the radius trims the image's white corners */
 	:root .mt-shell #navbar .navbar-brand:before {
 		background: var(--mt-brand-icon) center / cover no-repeat;
 		border-radius: 24%;
