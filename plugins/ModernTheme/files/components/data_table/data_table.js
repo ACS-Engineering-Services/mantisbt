@@ -11,6 +11,7 @@
  *           { key: 'status', label: 'Status', filter: true },     // filter: gets a select in the Filter dropdown
  *           { key: 'summary', label: 'Summary', render: function( row ) { return someNode; } },
  *           { key: 'edit', label: '', sortable: false }           // sortable: false, no sort button
+ *           // cells stay on one line (the table scrolls sideways); wrap: true lets a long column wrap
  *       ],
  *       rows: [ { id: '0001', status: 'new', summary: 'Crash on save' }, ... ],
  *       pageSize: 10,                             // optional, default 10
@@ -85,7 +86,7 @@
 		var toolbar = el( 'div', 'mt-dt-toolbar' );
 		var search = el( 'label', 'mt-dt-search' );
 		search.appendChild( icon( 'fa-search' ) );
-		var input = el( 'input', 'form-control input-sm' );
+		var input = el( 'input', 'form-control mt-dt-control' );
 		input.type = 'search';
 		input.placeholder = 'Search';
 		input.setAttribute( 'aria-label', 'Search ' + ( options.label || 'table' ) );
@@ -106,7 +107,7 @@
 			var panel = el( 'div', 'mt-dt-filter-panel' );
 			selects = filterColumns.map( function( column ) {
 				var label = el( 'label', '', column.label );
-				var select = el( 'select', 'form-control input-sm' );
+				var select = el( 'select', 'form-control mt-dt-control' );
 				select.dataset.key = column.key;
 				select.appendChild( new Option( 'All', '' ) );
 				var values = [];
@@ -208,7 +209,7 @@
 		// Footer: rows per page, range, page buttons
 		var footer = el( 'div', 'mt-dt-footer' );
 		var sizeLabel = el( 'label', 'mt-dt-size', 'Rows per page' );
-		var sizeSelect = el( 'select', 'form-control input-sm' );
+		var sizeSelect = el( 'select', 'form-control mt-dt-control' );
 		sizeSelect.id = id + '-size';
 		pageSizes.forEach( function( n ) {
 			sizeSelect.appendChild( new Option( n, n, false, n === state.size ) );
@@ -275,7 +276,7 @@
 			shown.forEach( function( row ) {
 				var tr = el( 'tr' );
 				columns.forEach( function( column ) {
-					var td = el( 'td' );
+					var td = el( 'td', column.wrap ? 'mt-dt-wrap' : '' );
 					var content = column.render ? column.render( row ) : row[column.key];
 					if( content instanceof Node ) {
 						td.appendChild( content );

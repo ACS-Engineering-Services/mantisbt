@@ -21,18 +21,30 @@
 	max-width: 320px;
 	position: relative;
 }
+/* Same look as the top-bar search; z-index keeps the icon above the input's background */
 .mt-dt-search > .fa {
 	color: var(--mt-faint, #71717a);
-	left: 10px;
+	font-size: 14px;
+	left: 11px;
+	line-height: 32px;
 	pointer-events: none;
 	position: absolute;
-	top: 50%;
-	transform: translateY(-50%);
+	top: 0;
+	z-index: 1;
 }
-/* !important: ace-mantis.css sets .input-sm padding with it */
 .mt-data-table .mt-dt-search input {
-	padding-left: 30px !important;
+	padding-left: 32px;
 	width: 100%;
+}
+/* Own size class: Mantis's .input-sm forces width: 90px !important */
+.mt-data-table .mt-dt-control {
+	font-size: 13px;
+	height: 32px;
+	line-height: 20px;
+	padding: 5px 10px;
+}
+.mt-data-table select.mt-dt-control {
+	padding-right: 6px;
 }
 
 /* Filter dropdown, opens under its button */
@@ -141,6 +153,12 @@
 	border-top: 1px solid var(--mt-border, #e4e4e7);
 	padding: 8px 12px;
 	vertical-align: middle;
+	white-space: nowrap;
+}
+/* wrap: true columns; the min-width stops them being squeezed to a few words per line */
+.mt-data-table .mt-dt-table > tbody > tr > td.mt-dt-wrap {
+	min-width: 240px;
+	white-space: normal;
 }
 .mt-data-table .mt-dt-table > tbody > tr > td.mt-dt-empty {
 	color: var(--mt-faint, #71717a);

@@ -206,13 +206,12 @@
 			{ key: 'priority', label: 'Priority', filter: true, render: function( row ) {
 				return iconWithText( row.nodes.priority, row.priority );
 			} },
-			{ key: 'summary', label: 'Summary', render: function( row ) {
+			{ key: 'summary', label: 'Summary', wrap: true, render: function( row ) {
 				return row.nodes.summary ? row.nodes.summary.cloneNode( true ) : row.summary;
 			} },
 			{ key: 'category', label: 'Category', filter: true },
 			{ key: 'updated', label: 'Updated', render: function( row ) {
 				var node = document.createElement( row.recent ? 'strong' : 'span' );
-				node.className = 'mt-dt-nowrap';
 				node.textContent = row.updated;
 				return node;
 			} }
