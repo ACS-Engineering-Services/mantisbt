@@ -401,16 +401,34 @@
 
 /* ---------- Login / signup pages ---------- */
 
-/* ACS Track wordmark above the Mantis logo, which stays. White plate: the image has a white background */
+/* ACS Track wordmark replaces the Mantis logo image. White plate: the image has a white background */
 :root .login-logo:before {
 	aspect-ratio: 525 / 115;
 	background: #fff var(--mt-brand-logo) center / contain no-repeat;
 	border-radius: var(--mt-radius-lg);
 	content: "";
 	display: block;
-	margin: 0 auto 16px;
+	margin: 0 auto;
 	max-width: 100%;
 	width: 320px;
+}
+:root .login-logo img {
+	display: none;
+}
+/* layout.js puts the logo and the form box in one card content (.mt-login-card) */
+:root .mt-login-card {
+	margin-top: 48px;
+}
+:root .mt-login-card .login-logo {
+	padding: 28px 24px 4px;
+}
+:root .mt-login-card .mt-card-content__body > [class*="space-"] {
+	display: none;
+}
+:root .login-layout .mt-login-card .widget-box {
+	border: 0;
+	border-radius: 0;
+	box-shadow: none;
 }
 /* ace-mantis.css forces white here with !important */
 :root .login-layout.light-login {

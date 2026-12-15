@@ -296,7 +296,26 @@
 		} );
 	}
 
+	/*
+	 * Login, signup and password pages: the ACS Track logo and the form share one card content
+	 * (the logo sits outside the form box in MantisBT's markup).
+	 */
+	function addLoginCard() {
+		var container = document.querySelector( '.login-layout .login-container' );
+		if( !container || !window.MTComponents || !window.MTComponents.cardContent ) {
+			return;
+		}
+		var body = el( 'div' );
+		while( container.firstChild ) {
+			body.appendChild( container.firstChild );
+		}
+		var card = window.MTComponents.cardContent( { body: body } );
+		card.classList.add( 'mt-login-card' );
+		container.appendChild( card );
+	}
+
 	function init() {
+		addLoginCard();
 		var container = document.getElementById( 'navbar-container' );
 		var navList = document.querySelector( '#navbar .ace-nav' );
 		if( !container || !navList ) {
