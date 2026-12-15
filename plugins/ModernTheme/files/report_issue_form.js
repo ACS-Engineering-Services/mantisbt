@@ -8,13 +8,14 @@
 
 	// Rows go to a section by their key: the field label's "for", else the first control's id or name.
 	// Rows not listed (custom fields, plugin fields, clone relationship) go to "More details", so none is lost.
+	// top: the cards side by side at the top of the New form; the rest follow in one column
 	var SECTIONS = [
-		{ title: 'Describe the issue', fields: [ 'summary', 'description', 'steps_to_reproduce', 'additional_info' ] },
-		{ title: 'Classification',
+		{ title: 'Classification', top: true,
 			fields: [ 'category_id', 'severity', 'priority', 'reproducibility', 'eta', 'due_date', 'tag_string' ] },
-		{ title: 'Assignment', fields: [ 'handler_id', 'monitors', 'status', 'resolution', 'view_state' ] },
-		{ title: 'Versions', fields: [ 'product_version', 'build', 'target_version' ] },
-		{ title: 'Environment', fields: [ 'profile_id', 'platform' ] },
+		{ title: 'Assignment', top: true, fields: [ 'handler_id', 'monitors', 'status', 'resolution', 'view_state' ] },
+		{ title: 'Versions', top: true, fields: [ 'product_version', 'build', 'target_version' ] },
+		{ title: 'Environment', top: true, fields: [ 'profile_id', 'platform' ] },
+		{ title: 'Describe the issue', fields: [ 'summary', 'description', 'steps_to_reproduce', 'additional_info' ] },
 		{ title: 'More details', fields: [] },
 		{ title: 'Attachments', fields: [ 'ufile[]' ] }
 	];
@@ -78,10 +79,13 @@
 
 		var newForm = document.createElement( 'div' );
 		newForm.id = 'mt-report-new';
+		var top = document.createElement( 'div' );
+		top.className = 'mt-report-top';
+		newForm.appendChild( top );
 		SECTIONS.forEach( function( section, i ) {
 			var used = moves.some( function( move ) { return move.home === tables[i].tBodies[0]; } );
 			if( used ) { // a section shows only if the project uses one of its fields
-				newForm.appendChild( C.cardContent( { title: section.title, body: tables[i] } ) );
+				( section.top ? top : newForm ).appendChild( C.cardContent( { title: section.title, body: tables[i] } ) );
 			}
 		} );
 
@@ -109,16 +113,6 @@
 		} );
 		parent.insertBefore( tabs.element, next );
 		tabs.select( 0 );
-
-		// Stock autofocus is Category, far down the New form on narrow screens: the page would jump
-		// past the tabs. Summary comes first here; common.js may focus before or after this runs.
-		var auto = form.querySelector( '.autofocus' ), summary = document.getElementById( 'summary' );
-		if( auto && summary ) {
-			auto.classList.remove( 'autofocus' );
-			summary.classList.add( 'autofocus' );
-			summary.focus( { preventScroll: true } );
-			window.scrollTo( 0, 0 );
-		}
 	}
 
 	if( document.readyState === 'loading' ) {
