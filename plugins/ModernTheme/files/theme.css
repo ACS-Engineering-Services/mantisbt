@@ -28,10 +28,10 @@
 	--mt-radius-lg: 10px;
 	--mt-shadow: 0 1px 2px rgba(24, 24, 27, .06);
 	/* Sidebar: dark blue in light mode (dark mode sets its own below); the top bar stays white */
-	--mt-side-bg: #15284a;
-	--mt-side-hover: #1e355e;
-	--mt-side-active: #26427a;
-	--mt-side-border: #223b66;
+	--mt-side-bg: #0d1b36;
+	--mt-side-hover: #162a50;
+	--mt-side-active: #1f3a6b;
+	--mt-side-border: #1a2d52;
 	--mt-side-text: #c6d3ea;
 	--mt-side-text-strong: #ffffff;
 	--mt-side-accent: #60a5fa;
