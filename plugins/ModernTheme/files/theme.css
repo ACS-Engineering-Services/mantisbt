@@ -1149,3 +1149,8 @@
 :root .mt-dt-id .attachments {
 	margin-left: 6px;
 }
+
+/* View Issues: the data table copy of the list, under the stock list (view_issues_table.js) */
+:root .mt-view-issues-table {
+	margin-top: 16px;
+}

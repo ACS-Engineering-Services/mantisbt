@@ -60,5 +60,10 @@ class ModernThemePlugin extends MantisPlugin {
 			$t_version = filemtime( __DIR__ . '/files/my_view_tabs.js' );
 			echo '<script defer src="' . plugin_file( 'my_view_tabs.js' ) . '&amp;v=' . $t_version . '"></script>', "\n";
 		}
+
+		if( basename( $_SERVER['SCRIPT_NAME'] ) == 'view_all_bug_page.php' ) {
+			$t_version = filemtime( __DIR__ . '/files/view_issues_table.js' );
+			echo '<script defer src="' . plugin_file( 'view_issues_table.js' ) . '&amp;v=' . $t_version . '"></script>', "\n";
+		}
 	}
 }
