@@ -79,6 +79,37 @@
 		}
 	}
 
+	function addThemeToggle( navList, before ) {
+		var root = document.documentElement;
+		var item = el( 'li', 'mt-nav-theme' );
+		var button = el( 'a' );
+		button.href = '#';
+		button.setAttribute( 'role', 'button' );
+		var icon = el( 'i', 'ace-icon fa' );
+		icon.setAttribute( 'aria-hidden', 'true' );
+		button.appendChild( icon );
+		item.appendChild( button );
+		navList.insertBefore( item, before );
+
+		function sync() {
+			var dark = root.getAttribute( 'data-mt-theme' ) === 'dark';
+			icon.className = 'ace-icon fa ' + ( dark ? 'fa-sun-o' : 'fa-moon-o' );
+			var label = dark ? 'Switch to light mode' : 'Switch to dark mode';
+			button.setAttribute( 'aria-label', label );
+			button.setAttribute( 'title', label );
+		}
+		button.addEventListener( 'click', function( e ) {
+			e.preventDefault();
+			var mode = root.getAttribute( 'data-mt-theme' ) === 'dark' ? 'light' : 'dark';
+			root.setAttribute( 'data-mt-theme', mode );
+			try {
+				localStorage.setItem( 'mt-theme', mode );
+			} catch( err ) {} // not saved: the choice lasts for this page only
+			sync();
+		} );
+		sync();
+	}
+
 	function addTimeline( navList ) {
 		var pageTimeline = document.getElementById( 'timeline' );
 		var loaded = false;
@@ -165,6 +196,7 @@
 		addSidebarToggle( container );
 		labelIconMenus();
 		addTimeline( navList );
+		addThemeToggle( navList, navList.querySelector( '.mt-nav-timeline' ) );
 	}
 
 	if( document.readyState === 'loading' ) {

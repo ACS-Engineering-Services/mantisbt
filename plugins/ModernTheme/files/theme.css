@@ -20,9 +20,37 @@
 	--mt-accent-hover: #1d4ed8;
 	--mt-primary: #18181b;
 	--mt-primary-hover: #3f3f46;
+	--mt-on-primary: #ffffff;
+	--mt-tabs-bg: #e4e4e7;
+	--mt-count-bg: #dbeafe;
+	--mt-count-text: #1d4ed8;
 	--mt-radius: 6px;
 	--mt-radius-lg: 10px;
 	--mt-shadow: 0 1px 2px rgba(24, 24, 27, .06);
+}
+
+/* Dark mode: theme_mode.js sets data-mt-theme on <html>; the toggle is in the top bar */
+:root[data-mt-theme="dark"] {
+	color-scheme: dark;
+	--mt-bg: #0e0e10;
+	--mt-surface: #18181b;
+	--mt-subtle: #1d1d21;
+	--mt-hover: #27272a;
+	--mt-border: #2e2e33;
+	--mt-border-strong: #3f3f46;
+	--mt-text: #e4e4e7;
+	--mt-text-strong: #fafafa;
+	--mt-muted: #a1a1aa;
+	--mt-faint: #8e8e98;
+	--mt-accent: #60a5fa;
+	--mt-accent-hover: #93c5fd;
+	--mt-primary: #fafafa;
+	--mt-primary-hover: #d4d4d8;
+	--mt-on-primary: #18181b;
+	--mt-tabs-bg: #27272a;
+	--mt-count-bg: #1e3a8a;
+	--mt-count-text: #bfdbfe;
+	--mt-shadow: 0 1px 2px rgba(0, 0, 0, .4);
 }
 
 /* ---------- Page ---------- */
@@ -217,6 +245,10 @@
 	background-image: none;
 	color: var(--mt-muted);
 }
+:root .widget-body .table thead:first-child tr,
+:root [class*="widget-color-"] > .widget-body .table thead:first-child tr {
+	background: var(--mt-subtle);
+}
 :root .table > thead > tr > th,
 :root .table > thead > tr > th a {
 	color: var(--mt-muted);
@@ -252,7 +284,7 @@
 :root .btn-primary:not(.btn-white):focus {
 	background-color: var(--mt-primary) !important;
 	border-color: var(--mt-primary);
-	color: #fff !important;
+	color: var(--mt-on-primary) !important;
 }
 :root .btn-primary:not(.btn-white):hover,
 :root .btn-primary:not(.btn-white):active {
@@ -348,7 +380,7 @@
 :root .pagination > .active > span {
 	background-color: var(--mt-primary);
 	border-color: var(--mt-primary);
-	color: #fff;
+	color: var(--mt-on-primary);
 }
 :root .alert {
 	border-radius: var(--mt-radius);
@@ -401,7 +433,7 @@
 :root .login-layout .btn:focus {
 	background-color: var(--mt-primary) !important;
 	border-color: var(--mt-primary);
-	color: #fff !important;
+	color: var(--mt-on-primary) !important;
 }
 :root .login-layout .btn:hover {
 	background-color: var(--mt-primary-hover) !important;
@@ -418,7 +450,7 @@
 }
 /* Wraps to a second row when the column is too narrow, so no tab is hidden */
 :root .mt-tabs {
-	background: #e4e4e7;
+	background: var(--mt-tabs-bg);
 	border-radius: var(--mt-radius-lg);
 	display: inline-flex;
 	flex-wrap: wrap;
@@ -452,9 +484,9 @@
 	outline-offset: 1px;
 }
 :root .mt-tab-count {
-	background: #dbeafe;
+	background: var(--mt-count-bg);
 	border-radius: 999px;
-	color: #1d4ed8;
+	color: var(--mt-count-text);
 	font-size: 12px;
 	font-weight: 600;
 	line-height: 1;
@@ -728,7 +760,7 @@
 		align-items: center;
 		background: var(--mt-primary);
 		border-radius: 6px;
-		color: #fff;
+		color: var(--mt-on-primary);
 		content: "\f188"; /* fa-bug */
 		display: inline-flex;
 		flex-shrink: 0;
@@ -767,4 +799,114 @@
 		margin-left: auto !important; /* Bootstrap resets navbar-collapse margins on phones */
 		width: auto;
 	}
+}
+
+/* ---------- Dark mode: surfaces ACE, Bootstrap and MantisBT paint light ---------- */
+
+:root[data-mt-theme="dark"] .mt-nav-theme > a .fa {
+	font-size: 18px;
+}
+/* default.css forces every table white with !important */
+:root[data-mt-theme="dark"] table {
+	background-color: var(--mt-surface) !important;
+}
+:root[data-mt-theme="dark"] td.category,
+:root[data-mt-theme="dark"] th.category,
+:root[data-mt-theme="dark"] td.category label,
+:root[data-mt-theme="dark"] th.category label {
+	background-color: var(--mt-subtle) !important;
+	color: var(--mt-text-strong);
+}
+:root[data-mt-theme="dark"] tr.spacer {
+	background-color: var(--mt-bg) !important;
+}
+:root[data-mt-theme="dark"] tr.bugnote .bugnote-note {
+	background-color: var(--mt-subtle);
+	color: var(--mt-text);
+}
+:root[data-mt-theme="dark"] .bugnote-private {
+	background-color: #33291a !important; /* dark amber, keeps private notes distinct */
+}
+:root[data-mt-theme="dark"] .dropdown-menu,
+:root[data-mt-theme="dark"] .tt-menu,
+:root[data-mt-theme="dark"] .modal-content,
+:root[data-mt-theme="dark"] .popover {
+	background-color: var(--mt-surface);
+	border-color: var(--mt-border);
+	color: var(--mt-text);
+}
+:root[data-mt-theme="dark"] .dropdown-menu .divider {
+	background-color: var(--mt-border);
+}
+:root[data-mt-theme="dark"] .list > li > a {
+	color: var(--mt-text);
+}
+:root[data-mt-theme="dark"] .list > li > a:hover,
+:root[data-mt-theme="dark"] .list > li > a:focus {
+	background-color: var(--mt-hover);
+	color: var(--mt-text-strong);
+}
+:root[data-mt-theme="dark"] .form-control,
+:root[data-mt-theme="dark"] select,
+:root[data-mt-theme="dark"] textarea,
+:root[data-mt-theme="dark"] input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]),
+:root[data-mt-theme="dark"] input.tt-hint {
+	background-color: var(--mt-subtle) !important;
+}
+:root[data-mt-theme="dark"] select[disabled],
+:root[data-mt-theme="dark"] .form-control[disabled],
+:root[data-mt-theme="dark"] .form-control[readonly] {
+	background-color: var(--mt-hover) !important;
+	color: var(--mt-faint) !important;
+}
+:root[data-mt-theme="dark"] .input-group-addon {
+	background-color: var(--mt-hover);
+	border-color: var(--mt-border-strong);
+	color: var(--mt-muted);
+}
+:root[data-mt-theme="dark"] input.ace + .lbl:before {
+	background-color: var(--mt-subtle);
+	border-color: var(--mt-border-strong);
+}
+:root[data-mt-theme="dark"] .pagination > li > a,
+:root[data-mt-theme="dark"] .pagination > li > span {
+	background-color: var(--mt-surface);
+}
+:root[data-mt-theme="dark"] .well,
+:root[data-mt-theme="dark"] pre,
+:root[data-mt-theme="dark"] code {
+	background-color: var(--mt-subtle);
+	border-color: var(--mt-border);
+	color: var(--mt-text);
+}
+/* ACE greys, too dim on a dark background */
+:root[data-mt-theme="dark"] .grey,
+:root[data-mt-theme="dark"] .lighter {
+	color: var(--mt-muted) !important;
+}
+:root[data-mt-theme="dark"] .alert-info {
+	background-color: #172554;
+	border-color: #1e3a8a;
+	color: #bfdbfe;
+}
+:root[data-mt-theme="dark"] .alert-success {
+	background-color: #052e16;
+	border-color: #14532d;
+	color: #bbf7d0;
+}
+:root[data-mt-theme="dark"] .alert-warning {
+	background-color: #33291a;
+	border-color: #713f12;
+	color: #fde68a;
+}
+:root[data-mt-theme="dark"] .alert-danger {
+	background-color: #3b0d0d;
+	border-color: #7f1d1d;
+	color: #fecaca;
+}
+:root[data-mt-theme="dark"] .progress {
+	background-color: var(--mt-hover);
+}
+:root[data-mt-theme="dark"] span.required {
+	color: #f87171; /* default.css #bb0000 is too dark to read here */
 }
