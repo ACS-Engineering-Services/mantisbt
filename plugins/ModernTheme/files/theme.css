@@ -1198,8 +1198,11 @@
 	margin-left: 6px;
 }
 
-/* View Issues: the data table and the stock list share one tab panel area (view_issues_table.js);
-   the stock list's box keeps no gap above it */
-:root .mt-tabpanels > #bug_action > .widget-box {
+/* View Issues tabs (view_issues_table.js): the Old table tab holds the stock Filters box,
+   then the stock list */
+:root #mt-old-table > #bug_action {
+	margin-top: 12px;
+}
+:root #mt-old-table > #bug_action > .widget-box {
 	margin-top: 0;
 }

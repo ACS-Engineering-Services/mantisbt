@@ -142,12 +142,23 @@
 			form.parentNode.insertBefore( card, form.nextSibling ); // tabs failed to load: one under the other
 			return;
 		}
-		// Tabs: the new table first and open, the stock list (its whole form) in the second tab.
-		// Note the form's place first: building the tabs moves the form into them
+		// Tabs: the new table first and open; the second tab holds the stock Filters box and the
+		// stock list (its whole form). Note the form's place first: the tabs move it
 		var parent = form.parentNode, next = form.nextSibling;
+		var old = document.createElement( 'div' );
+		old.id = 'mt-old-table';
+		var filterBox = document.querySelector( '.filter-box' );
+		if( filterBox ) {
+			var filterCol = filterBox.parentNode;
+			old.appendChild( filterBox );
+			if( !filterCol.children.length ) {
+				filterCol.parentNode.removeChild( filterCol ); // its column is empty now
+			}
+		}
+		old.appendChild( form );
 		var tabs = C.tabContent( {
 			label: 'Issue list views',
-			tabs: [ { label: 'New table', panel: card }, { label: 'Old table', panel: form } ]
+			tabs: [ { label: 'New table', panel: card }, { label: 'Old table', panel: old } ]
 		} );
 		parent.insertBefore( tabs.element, next );
 		tabs.select( 0 );
