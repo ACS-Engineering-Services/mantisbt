@@ -6,7 +6,7 @@
  */
 
 :root {
-	--mt-bg: #f4f4f5;
+	--mt-bg: #f1f4f8; /* cool grey-blue page; cards and the top bar stay white */
 	--mt-surface: #ffffff;
 	--mt-subtle: #fafafa;
 	--mt-hover: #f4f4f5;
@@ -27,6 +27,14 @@
 	--mt-radius: 6px;
 	--mt-radius-lg: 10px;
 	--mt-shadow: 0 1px 2px rgba(24, 24, 27, .06);
+	/* Sidebar: dark navy in both modes, the top bar stays white */
+	--mt-side-bg: #1e2733;
+	--mt-side-hover: #28323f;
+	--mt-side-active: #2f3b4a;
+	--mt-side-border: #2b3542;
+	--mt-side-text: #c3cad4;
+	--mt-side-text-strong: #ffffff;
+	--mt-side-accent: #60a5fa;
 }
 
 /* Dark mode: theme_mode.js sets data-mt-theme on <html>; the toggle is in the top bar */
@@ -51,6 +59,13 @@
 	--mt-count-bg: #1e3a8a;
 	--mt-count-text: #bfdbfe;
 	--mt-shadow: 0 1px 2px rgba(0, 0, 0, .4);
+	--mt-side-bg: #18181b;
+	--mt-side-hover: #27272a;
+	--mt-side-active: #27272a;
+	--mt-side-border: #2e2e33;
+	--mt-side-text: #a1a1aa;
+	--mt-side-text-strong: #fafafa;
+	--mt-side-accent: #60a5fa;
 }
 
 /* ---------- Page ---------- */
@@ -123,47 +138,56 @@
 
 /* ---------- Sidebar ---------- */
 
-:root .skin-3 .sidebar {
-	background-color: var(--mt-surface);
-	border-color: var(--mt-border);
+:root .skin-3 .sidebar,
+:root .skin-3 .sidebar:before {
+	background-color: var(--mt-side-bg);
+	border-color: var(--mt-side-border);
 }
 :root .skin-3 .nav-list > li {
-	border-color: var(--mt-surface);
+	border-color: var(--mt-side-bg);
 }
-:root .skin-3 .nav-list > li > a {
-	background-color: var(--mt-surface);
-	color: var(--mt-muted);
+:root .skin-3 .nav-list > li > a,
+:root .skin-3 .nav-list > li > a > .menu-icon {
+	background-color: var(--mt-side-bg);
+	color: var(--mt-side-text);
 }
 :root .skin-3 .nav-list > li:hover > a,
+:root .skin-3 .nav-list > li:hover > a > .menu-icon,
 :root .skin-3 .nav-list > li > a:focus {
-	background-color: var(--mt-hover);
-	color: var(--mt-text-strong);
+	background-color: var(--mt-side-hover);
+	color: var(--mt-side-text-strong);
 }
 :root .skin-3 .nav-list > li.active > a,
 :root .skin-3 .nav-list > li.active > a > .menu-icon {
-	background-color: var(--mt-hover) !important;
-	color: var(--mt-text-strong) !important;
+	background-color: var(--mt-side-active) !important;
+	color: var(--mt-side-text-strong) !important;
 	font-weight: 600;
 }
+/* Collapsed sidebar: the label pops out beside the icon on hover */
+:root .skin-3 .sidebar.menu-min .nav-list > li > a > .menu-text {
+	background-color: var(--mt-side-hover);
+	border-color: var(--mt-side-border);
+	color: var(--mt-side-text-strong);
+}
 :root .skin-3 .sidebar.menu-min .nav-list > li.active > a > .menu-text {
-	background-color: var(--mt-hover);
+	background-color: var(--mt-side-active);
 }
 /* Current page marker (left bar): keeps showing when the sidebar is collapsed to icons */
 :root .skin-3 .nav-list > li.active:before {
-	background-color: var(--mt-accent) !important;
+	background-color: var(--mt-side-accent) !important;
 }
 :root .skin-3 .nav-list > li.active > a:before,
 :root .skin-3 .nav-list > li.active > a:after {
 	display: none;
 }
 :root .skin-3 .sidebar-toggle {
-	background-color: var(--mt-surface);
-	border-color: var(--mt-border);
+	background-color: var(--mt-side-bg);
+	border-color: var(--mt-side-border);
 }
 :root .skin-3 .sidebar-toggle > .ace-icon {
-	background-color: var(--mt-surface);
-	border-color: var(--mt-border-strong);
-	color: var(--mt-faint);
+	background-color: var(--mt-side-bg);
+	border-color: var(--mt-side-border);
+	color: var(--mt-side-text);
 }
 
 /* ---------- Breadcrumb bar ---------- */
@@ -792,11 +816,13 @@
 		margin-left: var(--mt-sidebar-min-w) !important;
 	}
 	/* System name at the top of the sidebar (the brand link is moved there by position) */
+	/* Navy like the sidebar under it */
 	:root .mt-shell #navbar .navbar-brand {
 		align-items: center;
-		background: var(--mt-surface);
-		border-bottom: 1px solid var(--mt-border);
-		border-right: 1px solid var(--mt-border);
+		background: var(--mt-side-bg);
+		border-bottom: 1px solid var(--mt-side-border);
+		border-right: 1px solid var(--mt-side-border);
+		color: var(--mt-side-text-strong);
 		display: flex;
 		gap: 10px;
 		height: var(--mt-topbar-h);
