@@ -68,10 +68,15 @@
 	display: flex;
 	gap: 6px;
 }
+/* Select while on; !important and the resets beat ACE's .btn-white.active shading */
 .mt-data-table .mt-dt-tools > .btn.active {
-	background: var(--mt-primary, #18181b) !important;
-	border-color: var(--mt-primary, #18181b) !important;
-	color: var(--mt-on-primary, #fff) !important;
+	background: var(--mt-count-bg, #dbeafe) !important;
+	background-image: none !important;
+	border-color: var(--mt-accent, #2563eb) !important;
+	box-shadow: none !important;
+	color: var(--mt-count-text, #1d4ed8) !important;
+	opacity: 1;
+	text-shadow: none;
 }
 
 /* Dropdowns (Filter, Actions): a <details> whose panel opens under its button */
