@@ -43,8 +43,6 @@
 		var chosen = loadCardIds( ids );
 		var current = -1;
 
-		var wrap = document.createElement( 'div' );
-		wrap.className = 'mt-myview-cards';
 		var grid = window.MTComponents.dashboardGrid();
 
 		// Picker: a <details> disclosure with one checkbox per list
@@ -74,9 +72,9 @@
 		hint.setAttribute( 'aria-live', 'polite' );
 		panel.appendChild( hint );
 		picker.appendChild( panel );
-		// Top right, above the cards
-		wrap.appendChild( picker );
-		wrap.appendChild( grid );
+		// Customize cards goes top right, in the card header
+		var wrap = window.MTComponents.cardContent( { title: 'Dashboard', actions: [ picker ], body: grid } );
+		wrap.classList.add( 'mt-myview-cards' );
 
 		function render() {
 			grid.textContent = '';
@@ -97,7 +95,7 @@
 				card.dataset.index = i;
 				grid.appendChild( card );
 			} );
-			grid.hidden = chosen.length === 0;
+			grid.parentNode.hidden = chosen.length === 0; // no cards: just the header with the picker
 			checks.forEach( function( box ) {
 				box.checked = chosen.indexOf( box.value ) >= 0;
 				box.disabled = !box.checked && chosen.length >= MAX_CARDS;

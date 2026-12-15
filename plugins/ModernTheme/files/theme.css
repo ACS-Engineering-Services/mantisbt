@@ -920,19 +920,23 @@
 
 /* ---------- My View: dashboard cards (my_view_tabs.js, component in components/dashboard_card) ---------- */
 
+/* The cards sit in a card content; visible overflow lets the Customize panel and the current-card ring show */
 :root .mt-myview-cards {
+	flex-shrink: 0;
 	margin-bottom: 12px;
-	position: relative;
+	overflow: visible;
+}
+:root .mt-myview-cards > .mt-card-content__body {
+	overflow: visible;
+	padding: 14px;
 }
 /* Card whose tab is open */
 :root .mt-dash-card--current {
 	box-shadow: 0 0 0 2px var(--mt-accent), 0 6px 18px rgba(24, 24, 40, .16);
 }
-/* Customize cards sits top right, above the cards; its panel opens under the button */
+/* Customize cards, top right in the dashboard header; its panel opens under the button */
 :root .mt-card-picker {
-	margin-bottom: 8px;
 	position: relative;
-	text-align: right;
 }
 :root .mt-card-picker > summary {
 	display: inline-block;
