@@ -142,12 +142,14 @@
 			form.parentNode.insertBefore( card, form.nextSibling ); // tabs failed to load: one under the other
 			return;
 		}
-		// Tabs: the new table first and open, the stock list (its whole form) in the second tab
+		// Tabs: the new table first and open, the stock list (its whole form) in the second tab.
+		// Note the form's place first: building the tabs moves the form into them
+		var parent = form.parentNode, next = form.nextSibling;
 		var tabs = C.tabContent( {
 			label: 'Issue list views',
 			tabs: [ { label: 'New table', panel: card }, { label: 'Old table', panel: form } ]
 		} );
-		form.parentNode.insertBefore( tabs.element, form );
+		parent.insertBefore( tabs.element, next );
 		tabs.select( 0 );
 	}
 
