@@ -1198,6 +1198,22 @@
 #mt-report-new > * + * {
 	margin-top: 16px;
 }
+/* Project name at the right end of the tab row */
+:root .mt-report-project {
+	align-items: center;
+	align-self: center;
+	background: var(--mt-surface);
+	border: 1px solid var(--mt-border);
+	border-radius: 999px;
+	color: var(--mt-muted);
+	display: inline-flex;
+	gap: 6px;
+	margin-left: auto;
+	padding: 4px 12px;
+}
+:root .mt-report-project strong {
+	color: var(--mt-text-strong);
+}
 /* Cards grow with their fields and let typeahead suggestions spill out, instead of scrolling or clipping them */
 #mt-report-new .mt-card-content,
 #mt-report-new .mt-card-content__body {
