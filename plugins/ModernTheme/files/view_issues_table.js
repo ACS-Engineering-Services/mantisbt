@@ -34,6 +34,44 @@
 		return titled ? titled.title : '';
 	}
 
+	/*
+	 * Select: the stock list's own bulk actions (Move, Assign, Close, ...). Applying ticks the
+	 * same issues in the stock form and submits it, so Mantis asks to confirm as usual.
+	 * None when the user may not run bulk actions (the stock list then has no checkboxes).
+	 */
+	function bulkActions( form ) {
+		var action = form.querySelector( 'select[name="action"]' );
+		if( !action ) {
+			return null;
+		}
+		return Array.prototype.map.call( action.options, function( option ) {
+			return {
+				label: option.text,
+				run: function( rows ) {
+					var ids = rows.map( function( row ) { return row.bugId; } );
+					Array.prototype.forEach.call( form.querySelectorAll( 'input[name="bug_arr[]"]' ), function( box ) {
+						box.checked = ids.indexOf( box.value ) >= 0;
+					} );
+					action.value = option.value;
+					form.submit();
+				}
+			};
+		} );
+	}
+
+	// Actions: the stock list's Print / CSV / Excel / Summary buttons, plus a CSV of the rows shown here
+	var MENU_ICONS = { print_all_bug_page: 'fa-print', csv_export: 'fa-file-text-o',
+		excel_xml_export: 'fa-file-excel-o', summary_page: 'fa-bar-chart' };
+
+	function menuItems( form ) {
+		var items = Array.prototype.map.call( form.querySelectorAll( '.widget-toolbox .btn-group.pull-left a' ), function( link ) {
+			var page = ( link.pathname.match( /([\w-]+)\.php$/ ) || [] )[1];
+			return { label: link.textContent.trim(), href: link.href, icon: MENU_ICONS[page] };
+		} );
+		items.push( { label: 'Download shown rows (CSV)', icon: 'fa-download', csv: 'issues.csv' } );
+		return items;
+	}
+
 	function init() {
 		var list = document.getElementById( 'buglist' );
 		var form = document.getElementById( 'bug_action' );
@@ -71,16 +109,25 @@
 		// Edit button at the right end of each row
 		columns.sort( function( a, b ) { return ( a.key === 'edit' ) - ( b.key === 'edit' ); } );
 
-		var rows = Array.prototype.map.call( list.tBodies[0].rows, function( tr ) {
-			var row = { cells: tr.cells };
+		// Issue rows only: the sticky separator and the "no issues" row are one wide cell
+		var trs = Array.prototype.filter.call( list.tBodies[0].rows, function( tr ) { return tr.cells.length > 1; } );
+		var rows = trs.map( function( tr ) {
+			var box = tr.querySelector( 'input[name="bug_arr[]"]' );
+			var row = { cells: tr.cells, bugId: box ? box.value : '' };
 			columns.forEach( function( column ) {
 				var td = tr.cells[column.index];
-				row[column.key] = td ? cellValue( column.key, td ) : '';
+				// unlabelled columns (Edit) hold only buttons: nothing to search or export
+				row[column.key] = td && column.label ? cellValue( column.key, td ) : '';
 			} );
 			return row;
-		} ).filter( function( row ) { return row.id; } ); // skip spacer and message rows
+		} );
 
-		var table = C.dataTable( { label: 'Issues (data table)', columns: columns, rows: rows, pageSize: 10 } );
+		var table = C.dataTable( {
+			label: 'Issues (data table)', columns: columns, rows: rows, pageSize: 10,
+			selection: bulkActions( form ),
+			menu: menuItems( form ),
+			rowLabel: function( row ) { return 'issue ' + ( row.id || row.bugId ); }
+		} );
 		var card = C.cardContent( { title: 'Issues — data table', body: table.element } );
 		card.classList.add( 'mt-view-issues-table' );
 		form.parentNode.insertBefore( card, form.nextSibling );

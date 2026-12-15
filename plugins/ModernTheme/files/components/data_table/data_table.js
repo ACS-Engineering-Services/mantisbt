@@ -1,6 +1,8 @@
 /*
  * Data table: sortable columns, a search box, a Filter dropdown, rows per page and
- * page buttons. Everything runs in the browser over the rows it is given.
+ * page buttons. Optional: a Select button to pick rows and run an action on them, and an
+ * Actions button with a menu (export, print, ...). Everything runs in the browser over the
+ * rows it is given.
  * Styles: data_table.css (same folder). Both load on every page via ModernTheme.php.
  *
  * Usage:
@@ -16,12 +18,22 @@
  *       ],
  *       rows: [ { id: '0001', status: 'new', summary: 'Crash on save' }, ... ],
  *       pageSize: 10,                             // optional, default 10
- *       pageSizes: [ 5, 10, 25, 50 ]              // optional, choices in "Rows per page"
+ *       pageSizes: [ 5, 10, 25, 50 ],             // optional, choices in "Rows per page"
+ *       selection: [                              // optional: Select button; the user ticks rows,
+ *           { label: 'Close', run: function( rows ) {} }   // picks one of these and clicks Apply
+ *       ],
+ *       menu: [                                   // optional: Actions button with these items
+ *           { label: 'Print', icon: 'fa-print', href: 'print.php' },
+ *           { label: 'Download shown rows (CSV)', icon: 'fa-download', csv: 'issues.csv' },
+ *           { label: 'Something', run: function( rows ) {} }
+ *       ],                                        // csv and run get the rows that match the
+ *                                                 // search and filters, in sort order, all pages
+ *       rowLabel: function( row ) { return 'Issue ' + row.id; }   // optional: names a row's checkbox
  *   } );
  *   container.appendChild( table.element );
  *
- * Row values are strings: they are what gets sorted, searched and filtered. render( row )
- * may return a node or a string for the cell; without it the cell shows the value.
+ * Row values are strings: they are what gets sorted, searched, filtered and exported.
+ * render( row ) may return a node or a string for the cell; without it the cell shows the value.
  */
 ( function() {
 	'use strict';
@@ -44,6 +56,88 @@
 		var i = el( 'i', 'fa ' + name );
 		i.setAttribute( 'aria-hidden', 'true' );
 		return i;
+	}
+
+	function button( className, text, iconName ) {
+		var b = el( 'button', className );
+		b.type = 'button';
+		if( iconName ) {
+			b.appendChild( icon( iconName ) );
+			b.appendChild( document.createTextNode( ' ' ) );
+		}
+		b.appendChild( document.createTextNode( text ) );
+		return b;
+	}
+
+	/*
+	 * A button that opens a panel under it: a <details> whose panel is position: fixed, so a
+	 * scrolling card can't clip it. Closes on Escape, a click outside, scrolling and resizing.
+	 */
+	function dropdown( label, iconName, panel ) {
+		var details = el( 'details', 'mt-dt-dropdown' );
+		var summary = el( 'summary', 'btn btn-white btn-sm' );
+		summary.appendChild( icon( iconName ) );
+		summary.appendChild( document.createTextNode( ' ' + label ) );
+		panel.classList.add( 'mt-dt-panel' );
+		details.appendChild( summary );
+		details.appendChild( panel );
+
+		function close() {
+			details.open = false;
+			summary.focus();
+		}
+		// place the panel before it opens (click comes before the toggle)
+		summary.addEventListener( 'click', function() {
+			var box = summary.getBoundingClientRect();
+			panel.style.top = box.bottom + 'px';
+			panel.style.right = ( document.documentElement.clientWidth - box.right ) + 'px';
+			panel.style.maxHeight = ( window.innerHeight - box.bottom - 14 ) + 'px';
+		} );
+		details.addEventListener( 'keydown', function( e ) {
+			if( e.key === 'Escape' && details.open ) {
+				close();
+			}
+		} );
+		document.addEventListener( 'click', function( e ) {
+			if( details.open && !details.contains( e.target ) ) {
+				details.open = false;
+			}
+		} );
+		window.addEventListener( 'scroll', function( e ) {
+			if( details.open && !panel.contains( e.target ) ) {
+				details.open = false;
+			}
+		}, true );
+		window.addEventListener( 'resize', function() {
+			details.open = false;
+		} );
+		return { element: details, summary: summary, close: close };
+	}
+
+	// Save rows as a CSV file, one column per labelled column
+	function downloadCsv( filename, columns, rows ) {
+		var used = columns.filter( function( c ) { return c.label; } );
+		function cell( value ) {
+			value = value === undefined || value === null ? '' : String( value );
+			// a leading = + - @ would run as a formula in a spreadsheet
+			if( /^[=+\-@\t\r]/.test( value ) ) {
+				value = "'" + value;
+			}
+			return '"' + value.replace( /"/g, '""' ) + '"';
+		}
+		var lines = [ used.map( function( c ) { return cell( c.label ); } ).join( ',' ) ];
+		rows.forEach( function( row ) {
+			lines.push( used.map( function( c ) { return cell( row[c.key] ); } ).join( ',' ) );
+		} );
+		// BOM so Excel reads the file as UTF-8
+		var blob = new Blob( [ '﻿' + lines.join( '\r\n' ) ], { type: 'text/csv;charset=utf-8' } );
+		var link = el( 'a' );
+		link.href = URL.createObjectURL( blob );
+		link.download = filename;
+		document.body.appendChild( link );
+		link.click();
+		link.remove();
+		setTimeout( function() { URL.revokeObjectURL( link.href ); }, 0 );
 	}
 
 	// Page numbers to show: all up to 7 pages, else first, last and the current one's
@@ -75,7 +169,9 @@
 		var id = 'mt-dt-' + ( ++uid );
 		var columns = options.columns;
 		var rows = options.rows;
-		var state = { query: '', sortKey: null, sortDir: 1, filters: {}, page: 1, size: options.pageSize || 10 };
+		var state = { query: '', sortKey: null, sortDir: 1, filters: {}, page: 1, size: options.pageSize || 10, selecting: false };
+		var selected = new Set();
+		var shown = []; // rows on the current page
 		var pageSizes = options.pageSizes || [ 5, 10, 25, 50 ];
 		if( pageSizes.indexOf( state.size ) < 0 ) {
 			pageSizes = pageSizes.concat( state.size ).sort( function( a, b ) { return a - b; } );
@@ -83,7 +179,7 @@
 
 		var element = el( 'div', 'mt-data-table' );
 
-		// Toolbar: search on the left, Filter on the right
+		// Toolbar: search on the left, Select, Filter and Actions on the right
 		var toolbar = el( 'div', 'mt-dt-toolbar' );
 		var search = el( 'label', 'mt-dt-search' );
 		search.appendChild( icon( 'fa-search' ) );
@@ -93,19 +189,74 @@
 		input.setAttribute( 'aria-label', 'Search ' + ( options.label || 'table' ) );
 		search.appendChild( input );
 		toolbar.appendChild( search );
+		var tools = el( 'div', 'mt-dt-tools' );
+		toolbar.appendChild( tools );
 
+		// Select: toggles a checkbox column and a bar to run an action on the ticked rows
+		var selectButton = null, selectBar = null, selectCount, selectAction, selectApply, checkAll, checkHead;
+		if( options.selection && options.selection.length ) {
+			selectButton = button( 'btn btn-white btn-sm', 'Select', 'fa-check-square-o' );
+			selectButton.setAttribute( 'aria-pressed', 'false' );
+			tools.appendChild( selectButton );
+
+			selectBar = el( 'div', 'mt-dt-selectbar' );
+			selectBar.hidden = true;
+			selectCount = el( 'span', 'mt-dt-selectcount' );
+			selectCount.setAttribute( 'aria-live', 'polite' );
+			selectAction = el( 'select', 'form-control mt-dt-control' );
+			selectAction.setAttribute( 'aria-label', 'Action for the selected rows' );
+			options.selection.forEach( function( action, i ) {
+				selectAction.appendChild( new Option( action.label, i ) );
+			} );
+			selectApply = button( 'btn btn-primary btn-sm', 'Apply' );
+			var selectClear = button( 'btn btn-white btn-sm', 'Clear selection' );
+			selectBar.appendChild( selectCount );
+			selectBar.appendChild( selectAction );
+			selectBar.appendChild( selectApply );
+			selectBar.appendChild( selectClear );
+
+			checkHead = el( 'th', 'mt-dt-check' );
+			checkHead.scope = 'col';
+			checkAll = el( 'input' );
+			checkAll.type = 'checkbox';
+			checkAll.setAttribute( 'aria-label', 'Select all rows on this page' );
+			checkHead.appendChild( checkAll );
+
+			selectButton.addEventListener( 'click', function() {
+				state.selecting = !state.selecting;
+				selected.clear();
+				selectButton.setAttribute( 'aria-pressed', String( state.selecting ) );
+				selectButton.classList.toggle( 'active', state.selecting );
+				selectBar.hidden = !state.selecting;
+				render();
+			} );
+			selectClear.addEventListener( 'click', function() {
+				selected.clear();
+				render();
+			} );
+			selectApply.addEventListener( 'click', function() {
+				options.selection[selectAction.value].run( rows.filter( function( row ) { return selected.has( row ); } ) );
+			} );
+			checkAll.addEventListener( 'change', function() {
+				shown.forEach( function( row ) {
+					if( checkAll.checked ) {
+						selected.add( row );
+					} else {
+						selected.delete( row );
+					}
+				} );
+				render();
+			} );
+		}
+
+		// Filter dropdown: one select per filter column, applied with the Apply button
 		var filterColumns = columns.filter( function( c ) { return c.filter; } );
-		var filter = null, filterCount = null, selects = [];
+		var filterCount = null, selects = [];
 		if( filterColumns.length ) {
-			filter = el( 'details', 'mt-dt-filter' );
-			var summary = el( 'summary', 'btn btn-white btn-sm' );
-			summary.appendChild( icon( 'fa-filter' ) );
-			summary.appendChild( document.createTextNode( ' Filter' ) );
-			filterCount = el( 'span', 'mt-dt-filter-count' );
-			summary.appendChild( filterCount );
-			filter.appendChild( summary );
-
 			var panel = el( 'div', 'mt-dt-filter-panel' );
+			var filter = dropdown( 'Filter', 'fa-filter', panel );
+			filterCount = el( 'span', 'mt-dt-filter-count' );
+			filter.summary.appendChild( filterCount );
 			selects = filterColumns.map( function( column ) {
 				var label = el( 'label', '', column.label );
 				var select = el( 'select', 'form-control mt-dt-control' );
@@ -126,20 +277,13 @@
 				return select;
 			} );
 			var buttons = el( 'div', 'mt-dt-filter-buttons' );
-			var reset = el( 'button', 'btn btn-white btn-sm', 'Reset' );
-			reset.type = 'button';
-			var apply = el( 'button', 'btn btn-primary btn-sm', 'Apply' );
-			apply.type = 'button';
+			var reset = button( 'btn btn-white btn-sm', 'Reset' );
+			var apply = button( 'btn btn-primary btn-sm', 'Apply' );
 			buttons.appendChild( reset );
 			buttons.appendChild( apply );
 			panel.appendChild( buttons );
-			filter.appendChild( panel );
-			toolbar.appendChild( filter );
+			tools.appendChild( filter.element );
 
-			var close = function() {
-				filter.open = false;
-				summary.focus();
-			};
 			apply.addEventListener( 'click', function() {
 				state.filters = {};
 				selects.forEach( function( s ) {
@@ -149,49 +293,57 @@
 				} );
 				state.page = 1;
 				render();
-				close();
+				filter.close();
 			} );
 			reset.addEventListener( 'click', function() {
 				selects.forEach( function( s ) { s.value = ''; } );
 				state.filters = {};
 				state.page = 1;
 				render();
-				close();
+				filter.close();
 			} );
 			// Opening shows the filters in use, not choices left unapplied last time
-			filter.addEventListener( 'toggle', function() {
-				if( filter.open ) {
+			filter.element.addEventListener( 'toggle', function() {
+				if( filter.element.open ) {
 					selects.forEach( function( s ) { s.value = state.filters[s.dataset.key] || ''; } );
 				}
 			} );
-			// The panel is position: fixed so a scrolling card can't clip it; place it under the
-			// button before it opens (click comes before the toggle), and close it on any scroll
-			summary.addEventListener( 'click', function() {
-				var box = summary.getBoundingClientRect();
-				panel.style.top = box.bottom + 'px';
-				panel.style.right = ( document.documentElement.clientWidth - box.right ) + 'px';
-				panel.style.maxHeight = ( window.innerHeight - box.bottom - 14 ) + 'px';
-			} );
-			window.addEventListener( 'scroll', function( e ) {
-				if( filter.open && !panel.contains( e.target ) ) {
-					filter.open = false;
+		}
+
+		// Actions menu: links, CSV download of the matching rows, or callbacks
+		if( options.menu && options.menu.length ) {
+			var list = el( 'div', 'mt-dt-menu' );
+			list.setAttribute( 'role', 'menu' );
+			var menu = dropdown( 'Actions', 'fa-ellipsis-v', list );
+			options.menu.forEach( function( item ) {
+				var entry;
+				if( item.href ) {
+					entry = el( 'a', 'mt-dt-menu-item' );
+					entry.href = item.href;
+					if( item.icon ) {
+						entry.appendChild( icon( item.icon ) );
+					}
+					entry.appendChild( document.createTextNode( ' ' + item.label ) );
+				} else {
+					entry = button( 'mt-dt-menu-item', item.label, item.icon );
+					entry.addEventListener( 'click', function() {
+						menu.close();
+						if( item.csv ) {
+							downloadCsv( item.csv, columns, visibleRows() );
+						} else {
+							item.run( visibleRows() );
+						}
+					} );
 				}
-			}, true );
-			window.addEventListener( 'resize', function() {
-				filter.open = false;
+				entry.setAttribute( 'role', 'menuitem' );
+				list.appendChild( entry );
 			} );
-			filter.addEventListener( 'keydown', function( e ) {
-				if( e.key === 'Escape' && filter.open ) {
-					close();
-				}
-			} );
-			document.addEventListener( 'click', function( e ) {
-				if( filter.open && !filter.contains( e.target ) ) {
-					filter.open = false;
-				}
-			} );
+			tools.appendChild( menu.element );
 		}
 		element.appendChild( toolbar );
+		if( selectBar ) {
+			element.appendChild( selectBar );
+		}
 
 		// Table
 		var scroll = el( 'div', 'mt-dt-scroll' );
@@ -207,11 +359,11 @@
 				th.textContent = column.label;
 				return th;
 			}
-			var button = el( 'button', 'mt-dt-sort', column.label );
-			button.type = 'button';
-			button.dataset.key = column.key;
-			button.appendChild( icon( 'fa-sort' ) );
-			th.appendChild( button );
+			var sort = el( 'button', 'mt-dt-sort', column.label );
+			sort.type = 'button';
+			sort.dataset.key = column.key;
+			sort.appendChild( icon( 'fa-sort' ) );
+			th.appendChild( sort );
 			return th;
 		} );
 		heads.forEach( function( th ) { headRow.appendChild( th ); } );
@@ -267,19 +419,31 @@
 		}
 
 		function pageButton( content, page, label, disabled ) {
-			var button = el( 'button', 'btn btn-white btn-sm mt-dt-page' );
-			button.type = 'button';
-			button.dataset.page = page;
-			button.disabled = disabled;
+			var b = el( 'button', 'btn btn-white btn-sm mt-dt-page' );
+			b.type = 'button';
+			b.dataset.page = page;
+			b.disabled = disabled;
 			if( typeof content === 'string' ) {
-				button.textContent = content;
+				b.textContent = content;
 			} else {
-				button.appendChild( content );
+				b.appendChild( content );
 			}
 			if( label ) {
-				button.setAttribute( 'aria-label', label );
+				b.setAttribute( 'aria-label', label );
 			}
-			return button;
+			return b;
+		}
+
+		// Count, Apply and the select-all box follow the ticked rows
+		function updateSelection() {
+			if( !selectBar ) {
+				return;
+			}
+			selectCount.textContent = selected.size + ' selected';
+			selectApply.disabled = selected.size === 0;
+			var onPage = shown.filter( function( row ) { return selected.has( row ); } ).length;
+			checkAll.checked = shown.length > 0 && onPage === shown.length;
+			checkAll.indeterminate = onPage > 0 && onPage < shown.length;
 		}
 
 		function render() {
@@ -287,11 +451,30 @@
 			var pages = Math.max( 1, Math.ceil( list.length / state.size ) );
 			state.page = Math.min( Math.max( 1, state.page ), pages );
 			var start = ( state.page - 1 ) * state.size;
-			var shown = list.slice( start, start + state.size );
+			shown = list.slice( start, start + state.size );
+
+			if( checkHead ) {
+				if( state.selecting && !checkHead.parentNode ) {
+					headRow.insertBefore( checkHead, headRow.firstChild );
+				} else if( !state.selecting && checkHead.parentNode ) {
+					headRow.removeChild( checkHead );
+				}
+			}
 
 			tbody.textContent = '';
-			shown.forEach( function( row ) {
+			shown.forEach( function( row, i ) {
 				var tr = el( 'tr' );
+				if( state.selecting ) {
+					var check = el( 'input', 'mt-dt-row-check' );
+					check.type = 'checkbox';
+					check.checked = selected.has( row );
+					check.dataset.i = i;
+					check.setAttribute( 'aria-label', options.rowLabel ? 'Select ' + options.rowLabel( row ) : 'Select row ' + ( start + i + 1 ) );
+					var cell = el( 'td', 'mt-dt-check' );
+					cell.appendChild( check );
+					tr.appendChild( cell );
+					tr.classList.toggle( 'mt-dt-selected', check.checked );
+				}
 				columns.forEach( function( column ) {
 					var td = el( 'td', ( column.wrap ? 'mt-dt-wrap ' : '' ) + ( column.align === 'end' ? 'mt-dt-end' : '' ) );
 					var content = column.render ? column.render( row ) : row[column.key];
@@ -307,7 +490,7 @@
 			if( !shown.length ) {
 				var tr = el( 'tr' );
 				var td = el( 'td', 'mt-dt-empty', rows.length ? 'No rows match your search or filters.' : 'No rows.' );
-				td.colSpan = columns.length;
+				td.colSpan = columns.length + ( state.selecting ? 1 : 0 );
 				tr.appendChild( td );
 				tbody.appendChild( tr );
 			}
@@ -339,11 +522,11 @@
 					nav.appendChild( el( 'span', 'mt-dt-gap', '…' ) );
 					return;
 				}
-				var button = pageButton( String( n ), n, 'Page ' + n, false );
+				var b = pageButton( String( n ), n, 'Page ' + n, false );
 				if( n === state.page ) {
-					button.setAttribute( 'aria-current', 'page' );
+					b.setAttribute( 'aria-current', 'page' );
 				}
-				nav.appendChild( button );
+				nav.appendChild( b );
 			} );
 			nav.appendChild( pageButton( icon( 'fa-chevron-right' ), state.page + 1, 'Next page', state.page === pages ) );
 
@@ -352,6 +535,7 @@
 				filterCount.textContent = active ? active : '';
 				filterCount.hidden = !active;
 			}
+			updateSelection();
 		}
 
 		input.addEventListener( 'input', function() {
@@ -360,11 +544,11 @@
 			render();
 		} );
 		thead.addEventListener( 'click', function( e ) {
-			var button = e.target.closest( '.mt-dt-sort' );
-			if( !button ) {
+			var sort = e.target.closest( '.mt-dt-sort' );
+			if( !sort ) {
 				return;
 			}
-			var key = button.dataset.key;
+			var key = sort.dataset.key;
 			// ascending, then descending, then back to the original order
 			if( state.sortKey !== key ) {
 				state.sortKey = key;
@@ -376,18 +560,33 @@
 			}
 			render();
 		} );
+		// Ticking a row updates in place, so keyboard focus stays on the checkbox
+		tbody.addEventListener( 'change', function( e ) {
+			var check = e.target.closest( '.mt-dt-row-check' );
+			if( !check ) {
+				return;
+			}
+			var row = shown[check.dataset.i];
+			if( check.checked ) {
+				selected.add( row );
+			} else {
+				selected.delete( row );
+			}
+			check.closest( 'tr' ).classList.toggle( 'mt-dt-selected', check.checked );
+			updateSelection();
+		} );
 		sizeSelect.addEventListener( 'change', function() {
 			state.size = parseInt( sizeSelect.value, 10 );
 			state.page = 1;
 			render();
 		} );
 		nav.addEventListener( 'click', function( e ) {
-			var button = e.target.closest( '.mt-dt-page' );
-			if( !button || button.disabled ) {
+			var b = e.target.closest( '.mt-dt-page' );
+			if( !b || b.disabled ) {
 				return;
 			}
-			var label = button.getAttribute( 'aria-label' );
-			state.page = parseInt( button.dataset.page, 10 );
+			var label = b.getAttribute( 'aria-label' );
+			state.page = parseInt( b.dataset.page, 10 );
 			render();
 			// buttons are rebuilt: keep focus on the same control, or the current page if it is now disabled
 			var again = nav.querySelector( '[aria-label="' + label + '"]:not(:disabled)' ) ||
