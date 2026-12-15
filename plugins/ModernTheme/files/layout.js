@@ -48,8 +48,15 @@
 			toggle.setAttribute( 'aria-expanded', isOpen() ? 'true' : 'false' );
 		}
 
+		var slideTimer = null;
 		toggle.addEventListener( 'click', function() {
 			var target = window.innerWidth >= DESKTOP ? desktopBtn : phoneBtn;
+			// theme.css animates the sidebar only while this class is on, so page loads don't slide
+			document.body.classList.add( 'mt-sidebar-sliding' );
+			clearTimeout( slideTimer );
+			slideTimer = setTimeout( function() {
+				document.body.classList.remove( 'mt-sidebar-sliding' );
+			}, 400 );
 			if( target ) {
 				target.click();
 			}

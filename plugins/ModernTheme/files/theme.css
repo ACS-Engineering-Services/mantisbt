@@ -854,12 +854,14 @@
 	}
 }
 
-/* Sidebar open/close slides: the content, top bar and brand move with it */
+/* Sidebar open/close slides: the content, top bar and brand move with it. Only while
+   layout.js sets mt-sidebar-sliding (just after a toggle click): otherwise the top bar would
+   also slide into place on every page load, when layout.js switches the shell layout on */
 @media (min-width: 992px) and (prefers-reduced-motion: no-preference) {
-	:root .mt-shell #sidebar,
-	:root .mt-shell #sidebar + .main-content,
-	:root .mt-shell #navbar,
-	:root .mt-shell #navbar .navbar-brand {
+	:root .mt-shell.mt-sidebar-sliding #sidebar,
+	:root .mt-shell.mt-sidebar-sliding #sidebar + .main-content,
+	:root .mt-shell.mt-sidebar-sliding #navbar,
+	:root .mt-shell.mt-sidebar-sliding #navbar .navbar-brand {
 		transition: width .22s ease, margin-left .22s ease, left .22s ease, padding .22s ease;
 	}
 	/* Labels show at once when opening: clip them to the growing width instead of spilling out */
