@@ -1302,48 +1302,48 @@
 	padding: 0;
 }
 
-/* View Issue tabs (view_issue_layout.js): the New view puts the stock parts in a header,
-   a main column and a sidebar. Stock boxes keep their ACE widget look */
+/* ---------- View Issue (view_issue_layout.js) ----------
+   New view: an issue header card over Overview / Activity / History / Attachments / Related tabs.
+   The stock forms and boxes are moved in; these rules restyle them only inside #mt-issue-new */
 #mt-issue-new {
 	display: flex;
 	flex-direction: column;
 	gap: 14px;
 }
-/* display:flex above would otherwise beat the hidden attribute when Old view is open */
-#mt-issue-new[hidden] {
+/* Panels and the view are flex and grid boxes; keep the hidden attribute in charge */
+#mt-issue-new[hidden],
+#mt-issue-new [role="tabpanel"][hidden] {
 	display: none;
 }
-:root .mt-issue-head {
-	align-items: baseline;
-	display: flex;
-	flex-wrap: wrap;
-	gap: 6px 12px;
+#mt-issue-new .mt-card-content,
+#mt-issue-new .mt-card-content__body {
+	overflow: visible; /* menus, typeahead and the dropzone spill out instead of being clipped */
 }
-:root .mt-issue-id {
-	color: var(--mt-faint);
-	font-size: 14px;
-	font-variant-numeric: tabular-nums;
-	font-weight: 600;
-}
-:root .mt-issue-title {
-	color: var(--mt-text-strong);
-	flex: 1 1 320px;
-	font-size: 22px;
-	font-weight: 600;
-	line-height: 1.3;
-	margin: 0;
-	min-width: 0;
-	overflow-wrap: anywhere;
-}
-:root .mt-issue-badges {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 6px;
-}
-:root .mt-issue-badge {
+
+/* Shared bits */
+#mt-issue-new .mt-avatar {
 	align-items: center;
+	background: var(--mt-count-bg);
+	border-radius: 50%;
+	color: var(--mt-count-text);
+	display: inline-flex;
+	flex-shrink: 0;
+	font-size: 12px;
+	font-weight: 700;
+	height: 28px;
+	justify-content: center;
+	width: 28px;
+}
+#mt-issue-new .mt-avatar--dot {
 	background: var(--mt-surface);
-	border: 1px solid var(--mt-border);
+	border: 2px solid var(--mt-border-strong);
+	height: 14px;
+	margin: 7px;
+	width: 14px;
+}
+#mt-issue-new .mt-pill {
+	align-items: center;
+	background: var(--mt-hover);
 	border-radius: 999px;
 	color: var(--mt-text);
 	display: inline-flex;
@@ -1353,143 +1353,722 @@
 	line-height: 1;
 	padding: 5px 10px;
 	text-transform: capitalize;
+	white-space: nowrap;
 }
-/* The issue card: title row, then actions between two rules, then the issue text */
-:root .mt-issue-card {
-	padding: 16px 18px 18px;
+#mt-issue-new .mt-pill--priority {
+	background: rgba(220, 38, 38, .12);
+	color: #dc2626;
 }
-:root .mt-issue-actions {
+#mt-issue-new .mt-pill--severity,
+#mt-issue-new .mt-pill--reporter {
+	background: var(--mt-count-bg);
+	color: var(--mt-count-text);
+}
+:root[data-mt-theme="dark"] #mt-issue-new .mt-pill--priority {
+	color: #f87171;
+}
+#mt-issue-new .mt-pill--role,
+#mt-issue-new .mt-pill--private {
+	font-size: 11px;
+	padding: 3px 8px;
+}
+#mt-issue-new .mt-pill--private {
+	background: rgba(234, 179, 8, .15);
+	color: #a16207;
+}
+#mt-issue-new .mt-empty {
+	color: var(--mt-faint);
+	margin: 0;
+	padding: 4px 0;
+}
+
+/* Buttons: ours (.mt-btn) and the stock ones moved into the header and menus */
+#mt-issue-new .mt-btn,
+#mt-issue-new .mt-ih__actions .btn,
+#mt-issue-new .mt-menu__panel .btn,
+#mt-issue-new .mt-ih__actions input[type="submit"] {
 	align-items: center;
-	border-bottom: 1px solid var(--mt-border);
-	border-top: 1px solid var(--mt-border);
+	background: var(--mt-surface) !important;
+	border: 1px solid var(--mt-border-strong) !important;
+	border-radius: var(--mt-radius) !important;
+	color: var(--mt-text-strong) !important;
+	cursor: pointer;
+	display: inline-flex;
+	font-size: 13px;
+	font-weight: 500;
+	gap: 6px;
+	height: 32px;
+	line-height: 1;
+	list-style: none;
+	margin: 0;
+	padding: 0 12px;
+	text-shadow: none;
+	white-space: nowrap;
+}
+#mt-issue-new .mt-btn:hover,
+#mt-issue-new .mt-ih__actions .btn:hover,
+#mt-issue-new .mt-menu__panel .btn:hover,
+#mt-issue-new .mt-ih__actions input[type="submit"]:hover {
+	background: var(--mt-hover) !important;
+}
+#mt-issue-new summary.mt-btn::-webkit-details-marker {
+	display: none;
+}
+#mt-issue-new .mt-btn:focus-visible,
+#mt-issue-new summary.mt-btn:focus-visible {
+	outline: 2px solid var(--mt-accent);
+	outline-offset: 1px;
+}
+/* Edit is the main action */
+#mt-issue-new .mt-ih__edit input[type="submit"] {
+	background: #2563eb !important;
+	border-color: #2563eb !important;
+	color: #fff !important;
+}
+#mt-issue-new .mt-ih__edit input[type="submit"]:hover {
+	background: #1d4ed8 !important;
+}
+#mt-issue-new .mt-btn--ghost {
+	border-style: dashed !important;
+	color: var(--mt-muted) !important;
+	height: 28px;
+	margin-top: 10px;
+}
+#mt-issue-new .mt-btn--link {
+	background: transparent !important;
+	border: 0 !important;
+	color: var(--mt-accent) !important;
+	height: auto;
+	justify-content: center;
+	margin-top: 8px;
+	padding: 4px 0;
+	width: 100%;
+}
+#mt-issue-new .mt-btn--icon {
+	background: transparent !important;
+	border: 0 !important;
+	color: var(--mt-faint) !important;
+	padding: 0 8px;
+}
+
+/* Dropdown menus: Assign, Change Status, More, and each note's "..." */
+#mt-issue-new .mt-menu {
+	position: relative;
+}
+#mt-issue-new .mt-menu__panel {
+	background: var(--mt-surface);
+	border: 1px solid var(--mt-border);
+	border-radius: var(--mt-radius-lg);
+	box-shadow: 0 8px 24px rgba(0, 0, 0, .18);
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	min-width: 200px;
+	padding: 8px;
+	position: absolute;
+	right: 0;
+	top: calc(100% + 6px);
+	z-index: 20;
+}
+#mt-issue-new .mt-menu--list .mt-menu__panel > *,
+#mt-issue-new .mt-menu--list .mt-menu__panel form,
+#mt-issue-new .mt-menu--list .mt-menu__panel .btn {
+	float: none;
+	padding: 0;
+	width: 100%;
+}
+#mt-issue-new .mt-menu--list .mt-menu__panel .btn {
+	border-color: transparent !important;
+	justify-content: flex-start;
+	padding: 0 10px;
+	text-align: left;
+}
+/* The Assign and Change Status forms: the list first, then the stock button that sends it */
+#mt-issue-new .mt-menu--form .mt-menu__panel form {
+	align-items: stretch;
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+#mt-issue-new .mt-menu--form .mt-menu__panel select {
+	height: 32px;
+	order: -1;
+	width: 100%;
+}
+#mt-issue-new .mt-menu--form .mt-menu__panel input[type="submit"] {
+	justify-content: center;
+	width: 100%;
+}
+#mt-issue-new .mt-menu__panel .pull-left {
+	float: none;
+	padding: 0;
+}
+/* Jump to Notes / History point into the tabs; the tabs do that job */
+#mt-issue-new .mt-menu__panel a[href="#bugnotes"],
+#mt-issue-new .mt-menu__panel a[href="#history"] {
+	display: none !important;
+}
+/* Note buttons sit in a hover-only group in the stock page; in the menu they always show */
+#mt-issue-new .mt-menu__panel .btn-group.invisible {
+	visibility: visible;
+}
+#mt-issue-new .mt-menu__panel .btn-group {
+	display: flex;
+	flex-direction: column;
+	float: none;
+	gap: 4px;
+}
+
+/* ---------- Header card ---------- */
+#mt-issue-new .mt-ih {
+	align-items: flex-start;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 14px 16px;
+	padding: 18px;
+}
+#mt-issue-new .mt-ih__icon {
+	align-items: center;
+	background: var(--mt-count-bg);
+	border-radius: 12px;
+	color: var(--mt-count-text);
+	display: flex;
+	flex-shrink: 0;
+	font-size: 26px;
+	height: 56px;
+	justify-content: center;
+	width: 56px;
+}
+#mt-issue-new .mt-ih__main {
+	display: flex;
+	flex: 1 1 320px;
+	flex-direction: column;
+	gap: 6px;
+	min-width: 0;
+}
+#mt-issue-new .mt-ih__top,
+#mt-issue-new .mt-ih__meta,
+#mt-issue-new .mt-ih__chips {
+	align-items: center;
 	display: flex;
 	flex-wrap: wrap;
 	gap: 8px;
-	margin-top: 14px;
-	padding: 10px 0;
 }
-:root .mt-issue-actions .widget-toolbox {
-	background: transparent;
-	border: 0;
-	flex-basis: 100%;
+#mt-issue-new .mt-issue-id {
+	color: var(--mt-muted);
+	font-size: 14px;
+	font-variant-numeric: tabular-nums;
+	font-weight: 700;
+}
+#mt-issue-new .mt-issue-title {
+	color: var(--mt-text-strong);
+	font-size: 22px;
+	font-weight: 700;
+	line-height: 1.3;
+	margin: 0;
+	overflow-wrap: anywhere;
+}
+#mt-issue-new .mt-ih__meta {
+	color: var(--mt-muted);
+	font-size: 13px;
+	gap: 6px 16px;
+}
+#mt-issue-new .mt-ih__meta span {
+	align-items: center;
+	display: inline-flex;
+	gap: 6px;
+}
+#mt-issue-new .mt-ih__chips {
+	margin-top: 4px;
+}
+#mt-issue-new .mt-ih__actions {
+	align-items: center;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	justify-content: flex-end;
+}
+#mt-issue-new .mt-ih__actions form,
+#mt-issue-new .mt-ih__edit .pull-left {
+	float: none;
+	margin: 0;
 	padding: 0;
 }
-:root .mt-issue-grid {
+#mt-issue-new .mt-ih__nav {
+	display: flex;
+	gap: 4px;
+}
+/* Previous / next: the stock "<<" and ">>" links, shown as chevrons */
+#mt-issue-new .mt-ih__nav a {
+	font-size: 0 !important;
+	justify-content: center;
+	padding: 0 !important;
+	width: 32px;
+}
+#mt-issue-new .mt-ih__nav a::before {
+	content: "\f104";
+	font: normal 16px/1 FontAwesome;
+}
+#mt-issue-new .mt-ih__nav a[data-mt-nav="next"]::before {
+	content: "\f105";
+}
+
+/* ---------- Section tabs ---------- */
+#mt-issue-new .mt-issue-sections > .mt-tabbar {
+	margin-bottom: 14px;
+}
+
+/* Overview: main column and sidebar */
+#mt-issue-new .mt-ov {
 	align-items: start;
 	display: grid;
 	gap: 16px;
-	grid-template-columns: minmax(0, 1fr) 340px;
+	grid-template-columns: minmax(0, 1fr) 320px;
 }
-@media (max-width: 991px) {
-	:root .mt-issue-grid {
+@media (max-width: 1099px) {
+	#mt-issue-new .mt-ov {
 		grid-template-columns: minmax(0, 1fr);
 	}
 }
-:root .mt-issue-main,
-:root .mt-issue-stack,
-:root .mt-issue-side {
+#mt-issue-new .mt-ov-main,
+#mt-issue-new .mt-ov-side,
+#mt-issue-new .mt-tab-stack {
 	display: flex;
 	flex-direction: column;
 	gap: 16px;
 	min-width: 0;
 }
+#mt-issue-new .mt-rel-slot:empty {
+	display: none;
+}
 /* Stock boxes: full width of their column, no Bootstrap gutter or spacer */
-:root .mt-issue-main > [class*="col-"],
-:root .mt-issue-stack > [class*="col-"],
-:root .mt-issue-side > [class*="col-"] {
+#mt-issue-new [class*="col-md-12"] {
 	float: none;
 	padding: 0;
 	width: auto;
 }
-:root .mt-issue-main .space-10,
-:root .mt-issue-stack .space-10,
-:root .mt-issue-side .space-10 {
+#mt-issue-new .space-10 {
 	display: none;
 }
-/* Cards grow with their content and let typeahead suggestions spill out */
-#mt-issue-new .mt-card-content,
-#mt-issue-new .mt-card-content__body {
-	overflow: visible;
+#mt-issue-new .mt-side-body {
+	padding: 12px 14px 14px;
 }
-:root .mt-issue-fields,
-:root .mt-issue-details {
+
+/* Issue details: fields two to a row, then the description block */
+#mt-issue-new .mt-ov-details {
+	padding: 6px 16px 16px;
+}
+#mt-issue-new .mt-issue-details {
 	border: 0;
 	display: block;
-	padding: 10px 14px;
+	width: 100%;
 }
-:root .mt-issue-fields > tbody,
-:root .mt-issue-fields > tbody > tr,
-:root .mt-issue-fields > tbody > tr > th,
-:root .mt-issue-fields > tbody > tr > td {
-	border: 0;
-	display: block;
-	padding: 0;
-	text-align: left;
-	width: auto;
+#mt-issue-new .mt-issue-details > tbody {
+	column-gap: 32px;
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
 }
-:root .mt-issue-fields > tbody > tr + tr {
-	margin-top: 10px;
+@media (max-width: 767px) {
+	#mt-issue-new .mt-issue-details > tbody {
+		grid-template-columns: minmax(0, 1fr);
+	}
 }
-/* id outranks ACE's th.category and the dark theme's th.category */
-#mt-issue-new .mt-issue-fields th,
-#mt-issue-new .mt-issue-details th {
-	background: transparent !important;
-}
-:root .mt-issue-fields > tbody > tr > th {
-	color: var(--mt-text-strong);
-	font-weight: 600;
-	margin-bottom: 4px;
-}
-:root .mt-issue-card .mt-issue-text {
-	padding: 16px 0 0;
-}
-:root .mt-issue-text > tbody > tr + tr {
-	margin-top: 16px;
-}
-/* Small section labels inside the issue card: Description, Steps to Reproduce, ... */
-:root .mt-issue-text > tbody > tr > th {
-	color: var(--mt-faint);
-	font-size: 12px;
-	letter-spacing: .04em;
-	text-transform: uppercase;
-}
-:root .mt-issue-text > tbody > tr > td {
-	color: var(--mt-text);
-	line-height: 1.6;
-	overflow-wrap: anywhere;
-}
-:root .mt-issue-details > tbody {
-	display: block;
-}
-:root .mt-issue-details > tbody > tr {
+#mt-issue-new .mt-issue-details > tbody > tr {
 	display: grid;
 	gap: 8px;
 	grid-template-columns: 120px minmax(0, 1fr);
-	padding: 6px 0;
+	padding: 7px 0;
 }
-:root .mt-issue-details > tbody > tr + tr {
-	border-top: 1px solid var(--mt-border);
-}
-:root .mt-issue-details > tbody > tr > th,
-:root .mt-issue-details > tbody > tr > td {
+#mt-issue-new .mt-issue-details > tbody > tr > th,
+#mt-issue-new .mt-issue-details > tbody > tr > td {
+	background: transparent !important; /* outranks ACE's th.category and the dark theme's */
 	border: 0;
 	padding: 0;
 	text-align: left;
 	width: auto;
 }
-:root .mt-issue-details > tbody > tr > th {
+#mt-issue-new .mt-issue-details > tbody > tr > th {
 	color: var(--mt-muted);
 	font-weight: 500;
 }
-:root .mt-issue-details > tbody > tr > td {
+#mt-issue-new .mt-issue-details > tbody > tr > td {
 	color: var(--mt-text-strong);
 	overflow-wrap: anywhere;
 }
-/* Tags card: its title already says Tags */
-:root .mt-issue-fields th.bug-tags {
+#mt-issue-new .mt-issue-fields,
+#mt-issue-new .mt-issue-fields > tbody,
+#mt-issue-new .mt-issue-fields > tbody > tr,
+#mt-issue-new .mt-issue-fields > tbody > tr > th,
+#mt-issue-new .mt-issue-fields > tbody > tr > td {
+	background: transparent !important;
+	border: 0;
+	display: block;
+	padding: 0;
+	text-align: left;
+	width: auto;
+}
+#mt-issue-new .mt-issue-text {
+	border-top: 1px solid var(--mt-border) !important;
+	margin-top: 10px;
+	padding-top: 14px !important;
+}
+#mt-issue-new .mt-issue-text > tbody > tr + tr {
+	margin-top: 14px;
+}
+#mt-issue-new .mt-issue-text > tbody > tr > th {
+	color: var(--mt-text-strong);
+	font-size: 14px;
+	font-weight: 600;
+	margin-bottom: 8px;
+}
+#mt-issue-new .mt-issue-text > tbody > tr > th::before {
+	color: var(--mt-muted);
+	content: "\f0f6";
+	font: normal 14px/1 FontAwesome;
+	margin-right: 8px;
+}
+#mt-issue-new .mt-issue-text > tbody > tr > td {
+	background: var(--mt-subtle) !important;
+	border: 1px solid var(--mt-border);
+	border-radius: var(--mt-radius);
+	color: var(--mt-text);
+	line-height: 1.6;
+	overflow-wrap: anywhere;
+	padding: 10px 12px;
+}
+#mt-issue-new .mt-issue-files {
+	padding: 12px 14px;
+}
+#mt-issue-new .mt-issue-files > tbody > tr > th {
+	display: none; /* the card title says Attachments */
+}
+
+/* ---------- Activity feed ---------- */
+#mt-issue-new .mt-filter {
+	background: var(--mt-tabs-bg);
+	border-radius: var(--mt-radius);
+	display: inline-flex;
+	gap: 2px;
+	padding: 3px;
+}
+#mt-issue-new .mt-filter__chip {
+	background: transparent;
+	border: 0;
+	border-radius: 5px;
+	color: var(--mt-muted);
+	font-size: 12px;
+	font-weight: 500;
+	padding: 4px 10px;
+}
+#mt-issue-new .mt-filter__chip[aria-pressed="true"] {
+	background: var(--mt-surface);
+	box-shadow: var(--mt-shadow);
+	color: var(--mt-accent);
+	font-weight: 600;
+}
+#mt-issue-new .mt-feed {
+	padding: 14px 16px 16px;
+}
+#mt-issue-new .mt-feed__list[data-filter="comment"] > .mt-feed__item:not([data-kind="comment"]),
+#mt-issue-new .mt-feed__list[data-filter="change"] > .mt-feed__item:not([data-kind="change"]),
+#mt-issue-new .mt-feed__list[data-filter="note"] > .mt-feed__item:not([data-kind="note"]) {
 	display: none;
 }
-/* Stock boxes in the New view get the card header look: same size and padding as card titles */
+
+/* Composer: the stock Add Note form, one line until it is used */
+#mt-issue-new .mt-composer {
+	align-items: flex-start;
+	display: flex;
+	gap: 10px;
+	margin-bottom: 18px;
+	position: relative;
+}
+#mt-issue-new .mt-composer > .mt-avatar {
+	background: var(--mt-primary);
+	color: var(--mt-on-primary);
+	height: 32px;
+	width: 32px;
+}
+#mt-issue-new .mt-composer__form {
+	flex: 1;
+	min-width: 0;
+}
+#mt-issue-new .mt-composer__attach {
+	position: absolute;
+	right: 108px;
+	top: 0;
+}
+#mt-issue-new .mt-composer.is-open .mt-composer__attach {
+	display: none;
+}
+#mt-issue-new #bugnote_add {
+	background: transparent;
+	border: 0;
+	box-shadow: none;
+	margin: 0;
+}
+#mt-issue-new #bugnote_add > .widget-header {
+	display: none;
+}
+#mt-issue-new #bugnote_add > .widget-body {
+	align-items: flex-start;
+	display: flex !important;
+	gap: 8px;
+}
+#mt-issue-new #bugnote_add .widget-main {
+	flex: 1;
+	min-width: 0;
+}
+#mt-issue-new #bugnote_add table,
+#mt-issue-new #bugnote_add tbody,
+#mt-issue-new #bugnote_add tr,
+#mt-issue-new #bugnote_add th,
+#mt-issue-new #bugnote_add td {
+	background: transparent !important;
+	border: 0 !important;
+	display: block;
+	padding: 0;
+	width: auto;
+}
+#mt-issue-new #bugnote_add th {
+	color: var(--mt-muted);
+	font-size: 12px;
+	font-weight: 500;
+	margin: 8px 0 4px;
+}
+/* Closed: only the note field, as one line, and the button beside it */
+#mt-issue-new .mt-composer:not(.is-open) #bugnote_add tr:not(:has(textarea)),
+#mt-issue-new #bugnote_add tr:has(textarea) > th {
+	display: none;
+}
+#mt-issue-new #bugnote_add textarea {
+	border: 1px solid var(--mt-border-strong);
+	border-radius: var(--mt-radius);
+	height: 36px;
+	min-height: 36px;
+	overflow: hidden;
+	padding: 7px 44px 7px 12px;
+	resize: vertical;
+	transition: min-height .15s;
+	width: 100%;
+}
+#mt-issue-new .mt-composer.is-open #bugnote_add textarea {
+	height: auto;
+	min-height: 110px;
+	overflow: auto;
+	padding-right: 12px;
+}
+#mt-issue-new #bugnote_add .widget-toolbox {
+	background: transparent;
+	border: 0;
+	padding: 0 !important;
+}
+#mt-issue-new #bugnote_add .widget-toolbox input[type="submit"] {
+	background: #2563eb !important;
+	border: 1px solid #2563eb !important;
+	border-radius: var(--mt-radius) !important;
+	color: #fff !important;
+	font-weight: 600;
+	height: 36px;
+	padding: 0 16px;
+	text-shadow: none;
+}
+#mt-issue-new #bugnote_add .dropzone {
+	border-radius: var(--mt-radius);
+	min-height: 0;
+	padding: 12px;
+}
+
+/* Timeline */
+#mt-issue-new .mt-feed__list {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	position: relative;
+}
+/* Fixed height, the entries scroll inside it */
+#mt-issue-new .mt-feed__list {
+	max-height: 560px;
+	overflow-y: auto;
+}
+/* The timeline line: each entry draws it down to the next one, so it scrolls with them */
+#mt-issue-new .mt-feed__item:not(:last-child)::before {
+	background: var(--mt-border);
+	bottom: -8px;
+	content: "";
+	left: 13px;
+	position: absolute;
+	top: 36px;
+	width: 2px;
+}
+#mt-issue-new .mt-feed__item {
+	display: flex;
+	gap: 12px;
+	padding: 8px 0 12px;
+	position: relative;
+}
+#mt-issue-new .mt-feed__item > .mt-avatar {
+	box-shadow: 0 0 0 4px var(--mt-surface);
+	position: relative;
+}
+#mt-issue-new .mt-feed__body {
+	flex: 1;
+	min-width: 0;
+}
+#mt-issue-new .mt-feed__head {
+	align-items: center;
+	color: var(--mt-text);
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px 8px;
+}
+#mt-issue-new .mt-feed__who {
+	color: var(--mt-text-strong);
+	font-weight: 600;
+}
+#mt-issue-new .mt-feed__field {
+	color: var(--mt-text);
+}
+#mt-issue-new .mt-feed__change {
+	background: var(--mt-hover);
+	border-radius: var(--mt-radius);
+	color: var(--mt-text-strong);
+	font-size: 12px;
+	padding: 2px 8px;
+}
+#mt-issue-new .mt-feed__date {
+	color: var(--mt-faint);
+	font-size: 12px;
+	margin-top: 2px;
+}
+#mt-issue-new .mt-feed__date a {
+	color: var(--mt-faint);
+}
+#mt-issue-new .mt-feed__text {
+	background: var(--mt-subtle);
+	border: 1px solid var(--mt-border);
+	border-radius: var(--mt-radius);
+	color: var(--mt-text);
+	line-height: 1.6;
+	margin-top: 8px;
+	overflow-wrap: anywhere;
+	padding: 10px 12px;
+}
+#mt-issue-new .mt-feed__text--private {
+	border-color: rgba(234, 179, 8, .45);
+}
+#mt-issue-new .mt-menu--note {
+	margin-left: auto;
+}
+#mt-issue-new .mt-menu--note > summary {
+	background: transparent !important;
+	border: 0 !important;
+	color: var(--mt-faint) !important;
+	height: 26px;
+	padding: 0 6px;
+}
+#mt-issue-new .mt-feed__extra {
+	margin-top: 10px;
+	width: 100%;
+}
+/* Activity tab: the feed gets more room */
+#mt-issue-tab-activity .mt-feed__list {
+	max-height: 720px;
+}
+
+/* ---------- Sidebar cards ---------- */
+#mt-issue-new .mt-issue-tags > tbody > tr > td {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+}
+#mt-issue-new .mt-issue-tags > tbody > tr > th.bug-tags {
+	display: none; /* the card title says Tags */
+}
+#mt-issue-new .mt-issue-tags > tbody > tr + tr {
+	margin-top: 10px;
+}
+/* The attach form waits behind "Add Tag" */
+#mt-issue-new .mt-card--tags:not(.is-adding) .mt-issue-tags tr:has(form) {
+	display: none;
+}
+#mt-issue-new .mt-issue-tags form {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+}
+#mt-issue-new .mt-issue-tags form input[type="text"] {
+	flex: 1 1 100%;
+}
+#mt-issue-new .mt-people {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+#mt-issue-new .mt-person {
+	align-items: center;
+	display: flex;
+	gap: 10px;
+}
+#mt-issue-new .mt-person__name {
+	flex: 1;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+#mt-issue-new .mt-person .btn {
+	font-size: 11px;
+}
+#mt-issue-new .mt-card--people:not(.is-adding) .mt-people__form {
+	display: none;
+}
+#mt-issue-new .mt-people__form form {
+	display: flex;
+	gap: 6px;
+	margin-top: 10px;
+}
+#mt-issue-new .mt-people__form br {
+	display: none;
+}
+#mt-issue-new .mt-people__form input[type="text"] {
+	flex: 1;
+	min-width: 0;
+}
+#mt-issue-new .mt-latest {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+#mt-issue-new .mt-latest__item {
+	padding-left: 16px;
+	position: relative;
+}
+#mt-issue-new .mt-latest__item::before {
+	background: var(--mt-accent);
+	border-radius: 50%;
+	content: "";
+	height: 7px;
+	left: 0;
+	position: absolute;
+	top: 6px;
+	width: 7px;
+}
+#mt-issue-new .mt-latest__text {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px 6px;
+}
+
+/* Stock boxes in the New view (relationships, history, plugin boxes): card header look, no collapse */
+#mt-issue-new .widget-box {
+	margin: 0;
+}
 #mt-issue-new .widget-box > .widget-header {
 	align-items: center;
 	display: flex;
@@ -1502,67 +2081,89 @@
 	line-height: 1.4;
 	margin: 0;
 }
-#mt-issue-new .widget-box > .widget-header > .widget-title > .ace-icon {
-	display: none;
-}
+#mt-issue-new .widget-box > .widget-header > .widget-title > .ace-icon,
 #mt-issue-new .widget-box > .widget-header > .widget-toolbar {
-	line-height: 1;
-	padding: 0;
-}
-#mt-issue-new .widget-box > .widget-header > .widget-toolbar:before {
 	display: none;
 }
-/* Only Activities collapses; the others always show, also when collapsed in the Old view
-   (ACE hides the body with a class and an inline style) */
-#mt-issue-new .widget-box:not(#bugnotes) > .widget-header > .widget-toolbar {
-	display: none;
+#mt-issue-new .widget-box > .widget-body {
+	display: block !important; /* also when collapsed in the Old view (class and inline style) */
 }
-#mt-issue-new .widget-box:not(#bugnotes) > .widget-body {
-	display: block !important;
-}
-#mt-issue-new .widget-box.collapsed:not(#bugnotes) > .widget-header {
+#mt-issue-new .widget-box.collapsed > .widget-header {
 	border-radius: var(--mt-radius-lg) var(--mt-radius-lg) 0 0;
 }
-/* Activities: fixed height, the notes scroll inside it */
-#mt-issue-new #bugnotes > .widget-body > .widget-main {
-	max-height: 520px;
-	overflow-y: auto;
+#mt-issue-new #relationships .widget-toolbox {
+	background: transparent;
+	border: 0;
+	padding: 12px 14px 4px !important;
 }
-/* Phones: each note stacks its author block over its text, so Activities never scrolls sideways */
+#mt-issue-new #relationships .widget-toolbox form {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+}
+#mt-issue-new #relationships .widget-toolbox select,
+#mt-issue-new #relationships .widget-toolbox input[type="text"] {
+	flex: 1;
+	min-width: 0;
+}
+#mt-issue-new #relationships .widget-toolbox label {
+	flex-basis: 100%;
+	font-size: 12px;
+	margin: 0;
+}
+#mt-issue-new #relationships .widget-main {
+	padding: 4px 14px 12px !important;
+}
+#mt-issue-new #relationships table,
+#mt-issue-new #relationships tbody,
+#mt-issue-new #relationships tr,
+#mt-issue-new #relationships td {
+	background: transparent !important;
+	border: 0 !important;
+	display: block;
+	padding: 0;
+}
+#mt-issue-new #relationships tr {
+	border: 1px solid var(--mt-border) !important;
+	border-radius: var(--mt-radius);
+	display: flex;
+	flex-wrap: wrap;
+	gap: 2px 8px;
+	margin-top: 8px;
+	padding: 8px 10px;
+}
+#mt-issue-new #relationships td:first-child {
+	color: var(--mt-faint);
+	flex-basis: 100%;
+	font-size: 12px;
+}
+#mt-issue-new #relationships td:last-child {
+	flex-basis: 100%;
+}
+
+/* Phones */
 @media (max-width: 767px) {
-	#mt-issue-new #bugnotes tr.bugnote,
-	#mt-issue-new #bugnotes tr.bugnote > td {
-		display: block;
-		white-space: normal; /* Bootstrap's .table-responsive sets nowrap on phones */
-		width: auto;
+	#mt-issue-new .mt-ih__actions {
+		justify-content: flex-start;
+		width: 100%;
 	}
-	#mt-issue-new #bugnotes tr.bugnote > td.category {
-		border-bottom: 0;
+	#mt-issue-new .mt-menu__panel {
+		left: 0;
+		right: auto;
 	}
-	#mt-issue-new #bugnotes tr.bugnote > td.category::after {
-		clear: both;
-		content: "";
-		display: table;
+	#mt-issue-new .mt-ih__actions .mt-menu:last-of-type .mt-menu__panel {
+		left: auto;
+		right: 0;
 	}
-}
-/* The tabs under the issue card take you there; the jump links would point into a hidden tab */
-:root .mt-issue-actions .widget-toolbox a[href="#bugnotes"],
-:root .mt-issue-actions .widget-toolbox a[href="#history"] {
-	display: none;
-}
-/* Details tab: fields two to a row when the card is wide enough */
-@media (min-width: 1200px) {
-	:root .mt-issue-details > tbody {
-		column-gap: 28px;
-		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
+	/* Composer: the button goes under the note field, the paperclip sits inside the field */
+	#mt-issue-new #bugnote_add > .widget-body {
+		flex-direction: column;
+		align-items: stretch;
 	}
-	/* a rule above every row but the first line of the two columns */
-	:root .mt-issue-details > tbody > tr:nth-child(2) {
-		border-top: 0;
+	#mt-issue-new .mt-composer__attach {
+		right: 2px;
 	}
-}
-/* The section tabs' panels are flex and grid boxes; keep the hidden attribute in charge */
-#mt-issue-new [role="tabpanel"][hidden] {
-	display: none;
+	#mt-issue-new .mt-card--feed .mt-card-content__header {
+		flex-wrap: wrap;
+	}
 }
