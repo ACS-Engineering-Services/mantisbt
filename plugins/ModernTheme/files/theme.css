@@ -1212,13 +1212,59 @@
 		grid-column: auto;
 	}
 }
-#mt-report-new > * + * {
+#mt-report-new > * + *,
+#mt-edit-new > * + * {
 	margin-top: 16px;
 }
 /* Cards grow with their fields and let typeahead suggestions spill out, instead of scrolling or clipping them */
 #mt-report-new .mt-card-content,
-#mt-report-new .mt-card-content__body {
+#mt-report-new .mt-card-content__body,
+#mt-edit-new .mt-card-content,
+#mt-edit-new .mt-card-content__body {
 	overflow: visible;
+}
+
+/* Edit Issue New form (edit_issue_form.js): same section cards as Report Issue, under an id + summary header */
+.mt-edit-head {
+	align-items: center;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px 16px;
+	justify-content: space-between;
+}
+.mt-edit-head__title {
+	color: var(--mt-text-strong);
+	font-size: 20px;
+	font-weight: 600;
+	margin: 0;
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+.mt-edit-head__id {
+	color: var(--mt-faint);
+	font-weight: 500;
+}
+.mt-edit-head__actions {
+	display: flex;
+	gap: 8px;
+}
+/* The stock "titles row" labels (ID, Project, Category, View Status, dates) are <td>s: styled like the <th> labels */
+#mt-edit-new .mt-report-fields > tbody > tr > td.mt-edit-label {
+	background: transparent !important;
+	color: var(--mt-text-strong);
+	font-weight: 600;
+	margin-bottom: 4px;
+}
+#mt-edit-new .mt-report-fields th,
+#mt-edit-new .mt-report-fields th label {
+	background: transparent !important;
+}
+/* The note box stays one line until it is used */
+#mt-edit-new textarea.mt-edit-note:not(:focus):placeholder-shown {
+	height: 38px;
+	min-height: 0;
+	overflow: hidden;
+	resize: none;
 }
 :root .mt-report-fields {
 	border: 0;
@@ -1420,12 +1466,16 @@
 	outline-offset: 1px;
 }
 /* Edit is the main action */
-#mt-issue-new .mt-ih__edit input[type="submit"] {
+#mt-issue-new .mt-ih__edit input[type="submit"],
+#mt-edit-new .mt-edit-head__actions button[type="submit"],
+#mt-edit-new .mt-report-footer input[type="submit"] {
 	background: #2563eb !important;
 	border-color: #2563eb !important;
 	color: #fff !important;
 }
-#mt-issue-new .mt-ih__edit input[type="submit"]:hover {
+#mt-issue-new .mt-ih__edit input[type="submit"]:hover,
+#mt-edit-new .mt-edit-head__actions button[type="submit"]:hover,
+#mt-edit-new .mt-report-footer input[type="submit"]:hover {
 	background: #1d4ed8 !important;
 }
 #mt-issue-new .mt-btn--ghost {

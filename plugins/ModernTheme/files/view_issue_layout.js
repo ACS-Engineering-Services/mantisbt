@@ -1,6 +1,6 @@
 /*
  * View Issue: the stock page in two tabs. "Old view" is the stock page. "New view" is an issue
- * header (id, status, title, project, chips, Edit / Assign / Change Status / More, prev / next)
+ * header (id, status, title, project, chips, Edit / More, prev / next; Assign / Change Status only without Edit)
  * over five tabs: Overview (issue details and description, activity feed with the add note
  * form, and a sidebar with tags, relationships, watchers and latest updates), Activity,
  * History, Attachments and Related Issues.
@@ -207,21 +207,37 @@
 			summaryNode.insertBefore( document.createTextNode( label ), summaryNode.firstChild );
 			summaryNode.appendChild( icon( 'angle-down' ) );
 		}
+		// Forms whose action gets a mark per view: Edit opens the Edit page's Old form from the Old view (#old);
+		// Close / Reopen hide the issue copy under the status form when opened from the New view (#new)
+		var markedForms = [];
 		if( buttonsCell ) {
-			Array.prototype.slice.call( buttonsCell.querySelectorAll( 'form' ) ).forEach( function( form ) {
+			var forms = Array.prototype.slice.call( buttonsCell.querySelectorAll( 'form' ) );
+			// Status and assignee are changed on the Edit page; their own buttons stay only for users who cannot edit
+			var canEdit = forms.some( function( form ) {
+				return ( form.getAttribute( 'action' ) || '' ).indexOf( 'bug_update_page.php' ) === 0;
+			} );
+			forms.forEach( function( form ) {
 				var unit = form.closest( '.pull-left' );
 				unit = unit && buttonsCell.contains( unit ) ? unit : form;
 				var action = form.getAttribute( 'action' ) || '';
 				var hasSelect = !!form.querySelector( 'select' );
+				var isAssign = action.indexOf( 'bug_update.php' ) === 0 && hasSelect;
+				var isStatus = action.indexOf( 'bug_change_status_page.php' ) === 0;
 				if( action.indexOf( 'bug_update_page.php' ) === 0 ) {
+					markedForms.push( { form: form, action: action, mark: { old: '#old' } } );
 					track( unit, editSlot );
-				} else if( action.indexOf( 'bug_update.php' ) === 0 && hasSelect && !used( assign.panel ) ) {
+				} else if( canEdit && ( isAssign || isStatus && hasSelect ) ) {
+					return; // stays in the stock table: Old view only
+				} else if( isAssign && !used( assign.panel ) ) {
 					menuLabel( assign, form );
 					track( unit, assign.panel );
-				} else if( action.indexOf( 'bug_change_status_page.php' ) === 0 && hasSelect && !used( status.panel ) ) {
+				} else if( isStatus && hasSelect && !used( status.panel ) ) {
 					menuLabel( status, form );
 					track( unit, status.panel );
 				} else {
+					if( isStatus ) {
+						markedForms.push( { form: form, action: action, mark: { new: '#new' } } ); // Close / Reopen
+					}
 					track( unit, more.panel ); // Monitor, Stick, Clone, Close / Reopen, Move, Delete, plugins
 				}
 			} );
@@ -660,6 +676,9 @@
 				if( textarea && textarea.dataset.mtPlaceholder ) {
 					textarea.placeholder = index === 0 ? 'Write a comment...' : '';
 				}
+				markedForms.forEach( function( entry ) {
+					entry.form.setAttribute( 'action', entry.action + ( entry.mark[ index === 0 ? 'new' : 'old' ] || '' ) );
+				} );
 			}
 		} );
 		parent.insertBefore( tabs.element, next );
