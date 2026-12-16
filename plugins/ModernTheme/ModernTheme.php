@@ -10,6 +10,10 @@
  * the original look.
  */
 class ModernThemePlugin extends MantisPlugin {
+	/** @var callable|null core's handlers, which still handle what error_to_toast() leaves */
+	private $previous_exception_handler = null;
+	private $previous_error_handler = null;
+
 	function register() {
 		$this->name = 'Modern Theme';
 		$this->description = 'A lighter, cleaner look for MantisBT. CSS only.';
@@ -24,6 +28,110 @@ class ModernThemePlugin extends MantisPlugin {
 		config_set_global( 'favicon_image', plugin_file( 'brand_favicon.png', true ) );
 		# My View lists load this many issues; their data table pages through them in the browser
 		config_set_global( 'my_view_bug_count', 50 );
+
+		# Fatal errors show as a toast on the page the user came from, instead of core's error page
+		# (which also drops the theme: core clears plugin callbacks before printing it)
+		$this->previous_exception_handler = set_exception_handler( array( $this, 'exception_to_toast' ) );
+		$this->previous_error_handler = set_error_handler( array( $this, 'error_to_toast' ) );
+	}
+
+	/**
+	 * Uncaught exception: a toast when the request is a page in the browser, else core's handler.
+	 * @param Throwable $p_exception
+	 * @return void
+	 */
+	function exception_to_toast( Throwable $p_exception ) {
+		if( $this->toast_possible() ) {
+			if( $p_exception instanceof \Mantis\Exceptions\MantisException ) {
+				$this->send_toast( $p_exception->getLocalizedMessage(), error_map_mantis_error_to_http_code( $p_exception->getCode() ) );
+			} else {
+				# A bug or a database failure. Log it as core does; show details only if configured
+				error_log( $p_exception->getMessage() . "\n" . $p_exception->getTraceAsString() );
+				$t_message = config_get_global( 'show_detailed_errors' ) == ON ? $p_exception->getMessage() : '';
+				$this->send_toast( $t_message, 500 );
+			}
+		}
+		if( $this->previous_exception_handler ) {
+			call_user_func( $this->previous_exception_handler, $p_exception );
+		}
+	}
+
+	/**
+	 * PHP error: legacy trigger_error( ..., E_USER_ERROR ) becomes a toast; everything else goes to core.
+	 * @return bool
+	 */
+	function error_to_toast( $p_type, $p_error, $p_file, $p_line ) {
+		if( $p_type == E_USER_ERROR && ( error_reporting() & $p_type ) && is_int( $p_error ) && $this->toast_possible() ) {
+			$this->send_toast( error_string( $p_error ), error_map_mantis_error_to_http_code( $p_error ) );
+		}
+		if( $this->previous_error_handler ) {
+			return call_user_func( $this->previous_error_handler, $p_type, $p_error, $p_file, $p_line );
+		}
+		return false;
+	}
+
+	/**
+	 * Pages in the browser only: not the CLI, the REST / SOAP APIs, AJAX calls, nor output already sent.
+	 * @return bool
+	 */
+	private function toast_possible() {
+		$t_script = isset( $_SERVER['SCRIPT_NAME'] ) ? $_SERVER['SCRIPT_NAME'] : '';
+		return php_sapi_name() != 'cli'
+			&& !defined( 'DISABLE_INLINE_ERROR_REPORTING' )
+			&& !headers_sent()
+			&& strpos( $t_script, '/api/' ) === false
+			&& basename( $t_script ) != 'xmlhttprequest.php'
+			&& ( isset( $_SERVER['HTTP_X_REQUESTED_WITH'] ) ? $_SERVER['HTTP_X_REQUESTED_WITH'] : '' ) != 'XMLHttpRequest';
+	}
+
+	/**
+	 * Replaces the response with a tiny page that hands the message to toast.js and goes back,
+	 * like the browser's Back button, so a half-filled form keeps what was typed.
+	 * Without a page to go back to it opens the home page. Ends the request.
+	 * @param string  $p_message   Mantis error text (HTML-escaped parameters); empty for a generic message
+	 * @param integer $p_http_code
+	 * @return void
+	 */
+	private function send_toast( $p_message, $p_http_code ) {
+		$t_text = trim( strip_tags( html_entity_decode( $p_message, ENT_QUOTES, 'UTF-8' ) ) );
+		if( $t_text === '' ) {
+			$t_text = 'Something went wrong. Please try again.';
+		}
+		$t_home = config_get_global( 'path' ) . 'index.php';
+		$t_json = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT;
+
+		if( function_exists( 'compress_disable' ) ) {
+			compress_disable();
+		}
+		while( ob_get_level() > 0 ) {
+			ob_end_clean();
+		}
+		http_response_code( $p_http_code );
+		header( 'Content-Type: text/html; charset=UTF-8' );
+		header( 'Cache-Control: no-store' );
+		# Core's policy (script-src 'self') blocks inline scripts; this page allows only its own, by nonce
+		$t_nonce = bin2hex( random_bytes( 16 ) );
+		header_remove( 'Content-Security-Policy' );
+		header( "Content-Security-Policy: default-src 'none'; script-src 'nonce-" . $t_nonce . "'" );
+		echo '<!DOCTYPE html><html><head><meta charset="UTF-8"><title>', string_html_specialchars( $t_text ), '</title></head><body>',
+			'<noscript><p>', string_html_specialchars( $t_text ), '</p><p><a href="', string_html_specialchars( $t_home ), '">OK</a></p></noscript>',
+			'<script nonce="', $t_nonce, '">(function() {',
+			'var message = ', json_encode( $t_text, $t_json ), ', home = ', json_encode( $t_home, $t_json ), ';',
+			# A toast still waiting means the page we went back to failed too: stop here, no loop
+			'var pending = null;',
+			'try { pending = JSON.parse( sessionStorage.getItem( "mt-toast" ) || "null" ); } catch( e ) {}',
+			'if( pending && Date.now() - pending.at < 10000 ) {',
+			'try { sessionStorage.removeItem( "mt-toast" ); } catch( e ) {}',
+			'document.body.innerHTML = "<p></p><p><a></a></p>";',
+			'document.querySelector( "p" ).textContent = message;',
+			'var link = document.querySelector( "a" ); link.href = home; link.textContent = "OK";',
+			'return;',
+			'}',
+			'try { sessionStorage.setItem( "mt-toast", JSON.stringify( { message: message, type: "error", at: Date.now() } ) ); } catch( e ) {}',
+			'var back = document.referrer.indexOf( location.origin + "/" ) === 0 && history.length > 1;',
+			'if( back ) { history.back(); } else { location.replace( home ); }',
+			'})();</script></body></html>';
+		exit( 1 );
 	}
 
 	function hooks() {
@@ -40,7 +148,7 @@ class ModernThemePlugin extends MantisPlugin {
 			. ' --mt-brand-logo: url("' . plugin_file( 'brand_logo.png' ) . '"); }</style>', "\n";
 
 		# Reusable components, one folder each under files/components/
-		foreach( array( 'dashboard_card', 'card_content', 'tab_content', 'data_table' ) as $t_component ) {
+		foreach( array( 'dashboard_card', 'card_content', 'tab_content', 'data_table', 'toast' ) as $t_component ) {
 			$t_base = 'components/' . $t_component . '/' . $t_component;
 			$t_version = filemtime( __DIR__ . '/files/' . $t_base . '.css' );
 			echo '<link rel="stylesheet" href="' . plugin_file( $t_base . '.css' ) . '&amp;v=' . $t_version . '" />', "\n";
