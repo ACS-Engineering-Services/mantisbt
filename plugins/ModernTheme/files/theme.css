@@ -1242,37 +1242,9 @@
 	font-size: 13px;
 	margin: 4px 0 0;
 }
-.mt-edit-layout {
-	align-items: start;
-	display: grid;
-	gap: 16px;
-	grid-template-columns: minmax(0, 1fr) 360px;
-}
-.mt-edit-main,
-.mt-edit-side {
-	display: flex;
-	flex-direction: column;
-	gap: 16px;
-	min-width: 0;
-}
-/* Phones and tablets: one column, status first since that is what an edit usually changes */
-@media (max-width: 991px) {
-	.mt-edit-layout {
-		grid-template-columns: minmax(0, 1fr);
-	}
-	.mt-edit-side {
-		order: -1;
-	}
-}
-/* Sidebar cards: two fields to a row */
-:root .mt-report-fields.mt-edit-fields--two > tbody {
-	display: grid;
-	gap: 0 12px;
-	grid-template-columns: repeat(2, minmax(0, 1fr));
-}
 /* Platform / OS / OS Version (typeahead inputs): fit their cell and match the dropdowns beside them */
-#mt-edit-new .mt-edit-fields--two .twitter-typeahead,
-#mt-edit-new .mt-edit-fields--two input.typeahead {
+#mt-edit-new .mt-report-fields--grid .twitter-typeahead,
+#mt-edit-new .mt-report-fields--grid input.typeahead {
 	font-size: 12px;
 	max-width: 100%;
 	min-width: 0;
@@ -1282,15 +1254,51 @@
 #mt-edit-new .mt-report-fields > tbody > tr[hidden] {
 	display: none;
 }
-/* Status: its colour square sits beside the dropdown, not above it */
-#mt-edit-new td:has(> .fa-status-box) {
-	align-items: center;
-	display: flex !important;
-	gap: 6px;
+/* Status: no colour square, and no gap where it was (an &nbsp; follows it), so it lines up with the other fields */
+#mt-edit-new .fa-status-box {
+	display: none;
 }
-#mt-edit-new td:has(> .fa-status-box) > select {
-	flex: 1;
-	min-width: 0;
+#mt-edit-new td:has(> .fa-status-box) {
+	font-size: 0;
+}
+#mt-edit-new td:has(> .fa-status-box) > .mt-edit-hint {
+	font-size: 12px;
+}
+/* Every field the same height, so text-only cells (Reporter) line up with the dropdowns beside them */
+#mt-edit-new .mt-report-fields--grid > tbody > tr > td:not(.mt-edit-label) {
+	align-items: center;
+	display: flex;
+	flex-wrap: wrap;
+	min-height: 30px;
+}
+#mt-edit-new .mt-report-fields--grid > tbody > tr > td > select,
+#mt-edit-new .mt-report-fields--grid > tbody > tr > td > input,
+#mt-edit-new .mt-report-fields--grid > tbody > tr > td > .twitter-typeahead {
+	flex: 1 1 100%;
+	height: 30px;
+}
+/* Why a choice is limited, under its field */
+.mt-edit-hint {
+	color: var(--mt-muted);
+	flex-basis: 100%;
+	font-size: 12px;
+	line-height: 1.4;
+	margin: 4px 0 0;
+}
+.mt-edit-hint[hidden] {
+	display: none;
+}
+/* A custom field that the chosen status makes required */
+#mt-edit-new tr.mt-edit-needed > :first-child::after {
+	color: #dc2626;
+	content: " *";
+}
+/* "+ Add ..." buttons side by side under the description */
+.mt-edit-adds {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	padding: 0 14px 12px;
 }
 /* "+ Add steps to reproduce": opens an empty optional text */
 .mt-edit-add {
@@ -1298,12 +1306,8 @@
 	border: 1px dashed var(--mt-border);
 	border-radius: 8px;
 	color: var(--mt-muted);
-	display: block;
 	font-size: 13px;
-	margin: 0 14px 12px;
 	padding: 7px 12px;
-	text-align: left;
-	width: calc(100% - 28px);
 }
 .mt-edit-add:hover {
 	border-color: var(--mt-accent);

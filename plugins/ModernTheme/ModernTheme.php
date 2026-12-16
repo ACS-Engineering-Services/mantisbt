@@ -180,6 +180,12 @@ class ModernThemePlugin extends MantisPlugin {
 		}
 
 		if( in_array( basename( $_SERVER['SCRIPT_NAME'] ), array( 'bug_update_page.php', 'bug_change_status_page.php' ) ) ) {
+			# The rules bug_update.php checks on save, so the New form only offers choices that pass them.
+			# Ints and booleans only, so safe in a script tag
+			$t_bug_id = gpc_get_int( 'bug_id', gpc_get_int( 'id', 0 ) );
+			if( $t_bug_id && bug_exists( $t_bug_id ) ) {
+				echo '<script type="application/json" id="mt-edit-rules">' . json_encode( $this->edit_rules( $t_bug_id ) ) . '</script>', "\n";
+			}
 			$t_version = filemtime( __DIR__ . '/files/edit_issue_form.js' );
 			echo '<script defer src="' . plugin_file( 'edit_issue_form.js' ) . '&amp;v=' . $t_version . '"></script>', "\n";
 		}
@@ -190,6 +196,43 @@ class ModernThemePlugin extends MantisPlugin {
 			$t_version = filemtime( __DIR__ . '/files/view_issues_table.js' );
 			echo '<script defer src="' . plugin_file( 'view_issues_table.js' ) . '&amp;v=' . $t_version . '"></script>', "\n";
 		}
+	}
+
+	/**
+	 * What bug_update.php checks when an issue is saved, for edit_issue_form.js:
+	 * the resolution / status rule, resolving with open child issues, custom fields required at
+	 * resolved / closed, a note required with time spent, and the automatic "assigned" status.
+	 * @param integer $p_bug_id
+	 * @return array
+	 */
+	function edit_rules( $p_bug_id ) {
+		require_api( 'custom_field_api.php' );
+		require_api( 'relationship_api.php' );
+		$t_bug = bug_get( $p_bug_id );
+		$t_project_id = $t_bug->project_id;
+		$t_fields = array();
+		foreach( custom_field_get_linked_ids( $t_project_id ) as $t_id ) {
+			$t_def = custom_field_get_definition( $t_id );
+			if( ( $t_def['require_resolved'] || $t_def['require_closed'] ) && custom_field_has_write_access( $t_id, $p_bug_id ) ) {
+				$t_fields[] = array( 'id' => (int)$t_id, 'resolved' => (bool)$t_def['require_resolved'], 'closed' => (bool)$t_def['require_closed'] );
+			}
+		}
+		return array(
+			'status' => (int)$t_bug->status,
+			'resolution' => (int)$t_bug->resolution,
+			'handler' => (int)$t_bug->handler_id,
+			'resolvedStatus' => (int)config_get( 'bug_resolved_status_threshold', null, null, $t_project_id ),
+			'closedStatus' => (int)config_get( 'bug_closed_status_threshold', null, null, $t_project_id ),
+			'fixedResolution' => (int)config_get( 'bug_resolution_fixed_threshold', null, null, $t_project_id ),
+			'reopenResolution' => (int)config_get( 'bug_reopen_resolution', null, null, $t_project_id ),
+			'reopenStatus' => (int)config_get( 'bug_reopen_status', null, null, $t_project_id ),
+			'canResolve' => relationship_can_resolve_bug( $p_bug_id )
+				|| ON == config_get( 'allow_parent_of_unresolved_to_close', null, null, $t_project_id ),
+			'requiredFields' => $t_fields,
+			'noteWithTime' => OFF == config_get( 'time_tracking_without_note', null, null, $t_project_id ),
+			'autoAssign' => ON == config_get( 'auto_set_status_to_assigned', null, null, $t_project_id ),
+			'assignedStatus' => (int)config_get( 'bug_assigned_status', null, null, $t_project_id ),
+		);
 	}
 
 	/**

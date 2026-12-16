@@ -64,3 +64,10 @@ Add a note (optional) closed box, opens on click
   two fields to a row. Phones and tablets: one column, Status first.
 - Save bar stuck to the bottom: "No changes yet" / "You have unsaved changes", Cancel, Save changes; the browser
   warns before leaving with unsaved changes.
+
+## Update: save rules and one column (approved 2026-12-16)
+- New form follows bug_update.php's save checks (sent as #mt-edit-rules): resolutions that fit the status, with
+  an automatic pick when the status changes; resolved / closed disabled while child issues are open; custom
+  fields required at resolved / closed; a note required with time spent when time_tracking_without_note is OFF;
+  a hint when assigning will also set "assigned". Close / Reopen from the New view filter resolutions the same way.
+- One column of cards, four fields to a row, same height; no status colour square. Old form unchanged.

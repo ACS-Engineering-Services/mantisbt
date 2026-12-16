@@ -1,32 +1,36 @@
 /*
  * Edit Issue (bug_update_page.php): the stock form in two tabs, like Report Issue. "Old form" is the stock
- * table. "New form" moves the same label / field cells into cards in two columns: the issue text on the left
- * (What's the issue, More details, Add a note), the dropdowns on the right (Status, Classification,
- * Version & environment), and a save bar that stays at the bottom of the screen. Read-only facts (ID,
- * project, dates) stay in the stock table and show as one line under the title. One <form> holds both
- * tabs, so values, the security token, custom and plugin fields come along and none is sent twice.
- * Edit from the Old view opens Old form (#old).
+ * table. "New form" moves the same label / field cells into one column of cards (Status, Classification,
+ * What's the issue, Version & environment, More details, Add a note), fields lined up four to a row, and a
+ * save bar that stays at the bottom of the screen. Read-only facts (ID, project, dates) stay in the stock
+ * table and show as one line under the title. One <form> holds both tabs, so values, the security token,
+ * custom and plugin fields come along and none is sent twice. Edit from the Old view opens Old form (#old).
+ *
+ * New form also follows the rules bug_update.php checks on save (sent by ModernTheme.php as #mt-edit-rules),
+ * so it only offers choices that pass: resolutions that fit the status, no resolved / closed while child
+ * issues are open, custom fields required at resolved / closed, a note with time spent.
  *
  * Change Status (bug_change_status_page.php): opened from the New view (#new, Close / Reopen), only the
- * status form shows; the copy of the issue under it is hidden.
+ * status form shows, without the copy of the issue under it, and its resolutions follow the same rule.
  */
 ( function() {
 	'use strict';
 
 	// Cells go to a section by their key: the label's "for", else the first control's name, else the label text.
 	// Anything not listed and not read-only (custom fields, plugin fields) goes to "More details", so none is lost.
+	// grid: four fields to a row
 	var SECTIONS = [
-		{ title: 'What\'s the issue', column: 'main', fields: [ 'summary', 'description', 'steps_to_reproduce', 'additional_information' ] },
-		{ title: 'More details', column: 'main', fields: [] },
-		{ title: 'Add a note (optional)', column: 'main', fields: [ 'bugnote_text', 'private', 'time_tracking' ] },
-		{ title: 'Status', column: 'side', two: true, fields: [ 'status', 'resolution', 'handler_id', 'fixed_in_version' ] },
-		{ title: 'Classification', column: 'side', two: true, fields: [
+		{ title: 'Status', grid: true, fields: [ 'status', 'resolution', 'handler_id', 'fixed_in_version' ] },
+		{ title: 'Classification', grid: true, fields: [
 			'category_id', 'priority', 'severity', 'reproducibility', 'view_state', 'Reporter', 'reporter_id',
 			'projection', 'eta', 'due_date' ] },
-		{ title: 'Version & environment', column: 'side', two: true, fields: [
-			'version', 'target_version', 'build', 'platform', 'os', 'os_build' ] }
+		{ title: 'What\'s the issue', fields: [ 'summary', 'description', 'steps_to_reproduce', 'additional_information' ] },
+		{ title: 'Version & environment', grid: true, fields: [
+			'version', 'target_version', 'build', 'platform', 'os', 'os_build' ] },
+		{ title: 'More details', fields: [] },
+		{ title: 'Add a note (optional)', fields: [ 'bugnote_text', 'private', 'time_tracking' ] }
 	];
-	var MORE = 1;
+	var MORE = 4;
 	// Shown in the line under the title instead of as fields
 	var READ_ONLY = [ 'ID', 'Project', 'Date Submitted', 'Last Update' ];
 	// Folded behind "+ Add ..." while empty
@@ -48,6 +52,201 @@
 		return node;
 	}
 
+	function toArray( list ) {
+		return Array.prototype.slice.call( list );
+	}
+
+	function readRules() {
+		var node = document.getElementById( 'mt-edit-rules' );
+		try {
+			return node ? JSON.parse( node.textContent ) : null;
+		} catch( e ) {
+			return null;
+		}
+	}
+
+	// A hint line under a field, created on first use
+	function hint( cell ) {
+		var node = cell.querySelector( ':scope > .mt-edit-hint' );
+		if( !node ) {
+			node = el( 'p', 'mt-edit-hint' );
+			node.setAttribute( 'aria-live', 'polite' );
+			cell.appendChild( node );
+		}
+		return node;
+	}
+	function say( cell, message ) {
+		var node = hint( cell );
+		node.textContent = message || '';
+		node.hidden = !message;
+	}
+
+	/*
+	 * The resolution rule of bug_update.php: a changed resolution must fit the new status.
+	 * Below resolved: "open" (or "reopened" when reopening). Resolved and above: "fixed" or another
+	 * completion. Mantis sets "reopened" itself when a resolved issue goes back to the reopen status.
+	 * An unchanged resolution passes, so it stays listed while the status is unchanged too.
+	 */
+	function resolutionAllowed( rules, value, status ) {
+		if( status === rules.status && value === rules.resolution ) {
+			return true;
+		}
+		if( rules.status >= rules.resolvedStatus && status <= rules.reopenStatus ) {
+			return value === rules.reopenResolution;
+		}
+		if( value === rules.reopenResolution ) {
+			return rules.status >= rules.resolvedStatus && status < rules.resolvedStatus;
+		}
+		return status >= rules.resolvedStatus ? value >= rules.fixedResolution : value < rules.fixedResolution;
+	}
+
+	// Shows only the resolutions that fit; if the chosen one no longer fits, picks the one Mantis would
+	function filterResolutions( rules, select, status, statusName ) {
+		var hidden = 0;
+		toArray( select.options ).forEach( function( option ) {
+			var ok = resolutionAllowed( rules, +option.value, status );
+			option.hidden = !ok;
+			option.disabled = !ok;
+			hidden += ok ? 0 : 1;
+		} );
+		var current = select.options[select.selectedIndex];
+		if( current && current.disabled ) {
+			var preferred = [ rules.resolution, rules.reopenResolution, rules.fixedResolution ];
+			var pick = null;
+			preferred.forEach( function( value ) {
+				var option = select.querySelector( 'option[value="' + value + '"]' );
+				if( !pick && option && !option.disabled ) {
+					pick = option;
+				}
+			} );
+			pick = pick || toArray( select.options ).filter( function( option ) { return !option.disabled; } )[0];
+			if( pick ) {
+				select.value = pick.value;
+			}
+		}
+		say( select.parentNode, hidden
+			? 'Only resolutions that fit ' + ( statusName ? 'status “' + statusName + '”' : 'this status' ) + ' are shown.'
+			: '' );
+	}
+
+	function clearResolutions( select ) {
+		toArray( select.options ).forEach( function( option ) {
+			option.hidden = false;
+			option.disabled = false;
+		} );
+	}
+
+	/*
+	 * New form rules on the Edit page. Returns { on, off }: on() applies them and keeps them current,
+	 * off() puts every field back as the stock form has it (Old form).
+	 */
+	function editRules( form, rules ) {
+		var status = form.querySelector( '#status' );
+		var resolution = form.querySelector( '#resolution' );
+		var handler = form.querySelector( '#handler_id' );
+		var note = form.querySelector( '#bugnote_text' );
+		var time = form.querySelector( '#time_tracking' );
+		var active = false;
+		var original = new Map(); // control -> its stock "required"
+
+		function setRequired( control, required ) {
+			if( !original.has( control ) ) {
+				original.set( control, control.required );
+			}
+			control.required = original.get( control ) || required;
+		}
+
+		function statusValue() {
+			return status ? +status.value : rules.status;
+		}
+
+		function update() {
+			if( !active ) {
+				return;
+			}
+			var value = statusValue();
+			var statusName = status && status.selectedIndex >= 0 ? text( status.options[status.selectedIndex] ) : '';
+
+			// Resolved / closed wait for open child issues to be resolved
+			if( status && !rules.canResolve ) {
+				var blocked = 0;
+				toArray( status.options ).forEach( function( option ) {
+					var block = +option.value >= rules.resolvedStatus && +option.value !== rules.status;
+					option.disabled = block;
+					blocked += block ? 1 : 0;
+				} );
+				say( status.parentNode, blocked ? 'Resolved and closed need the child issues resolved first.' : '' );
+			}
+
+			if( resolution ) {
+				filterResolutions( rules, resolution, value, statusName );
+			}
+
+			// Custom fields required when the issue becomes resolved / closed
+			var closing = rules.status < rules.closedStatus && value >= rules.closedStatus;
+			var resolving = rules.status < rules.resolvedStatus && value >= rules.resolvedStatus && value < rules.closedStatus;
+			( rules.requiredFields || [] ).forEach( function( field ) {
+				var needed = closing && field.closed || resolving && field.resolved;
+				var controls = toArray( form.querySelectorAll(
+					'[name="custom_field_' + field.id + '"], [name="custom_field_' + field.id + '[]"]' ) );
+				controls.forEach( function( control ) {
+					if( control.type !== 'checkbox' ) { // required on a checkbox would mean "must be ticked"
+						setRequired( control, needed );
+					}
+				} );
+				var row = controls[0] && controls[0].closest( 'tr' );
+				if( row ) {
+					row.classList.toggle( 'mt-edit-needed', needed );
+				}
+			} );
+
+			// A note with time spent, when the settings ask for it
+			if( rules.noteWithTime && note && time ) {
+				var spent = time.value.trim() !== '' && !/^0*[:.]?0*$/.test( time.value.trim() );
+				setRequired( note, spent );
+				say( time.parentNode, spent ? 'Time spent needs a note.' : '' );
+			}
+
+			// Mantis sets "assigned" when someone is assigned to an issue below it
+			if( handler ) {
+				var assigned = status && status.querySelector( 'option[value="' + rules.assignedStatus + '"]' );
+				var auto = rules.autoAssign && rules.handler === 0 && +handler.value !== 0
+					&& value === rules.status && value < rules.assignedStatus;
+				say( handler.parentNode, auto
+					? 'Saving will also set the status to “' + ( assigned ? text( assigned ) : 'assigned' ) + '”.'
+					: '' );
+			}
+		}
+
+		[ status, handler, time ].forEach( function( control ) {
+			if( control ) {
+				control.addEventListener( 'change', update );
+				control.addEventListener( 'input', update );
+			}
+		} );
+
+		return {
+			on: function() {
+				active = true;
+				update();
+			},
+			off: function() {
+				active = false;
+				if( status ) {
+					toArray( status.options ).forEach( function( option ) { option.disabled = false; } );
+				}
+				if( resolution ) {
+					clearResolutions( resolution );
+				}
+				original.forEach( function( required, control ) { control.required = required; } );
+				toArray( form.querySelectorAll( '.mt-edit-hint' ) ).forEach( function( node ) { node.hidden = true; } );
+				toArray( form.querySelectorAll( '.mt-edit-needed' ) ).forEach( function( row ) {
+					row.classList.remove( 'mt-edit-needed' );
+				} );
+			}
+		};
+	}
+
 	function cellKey( label, field ) {
 		var forLabel = label.querySelector( 'label[for]' );
 		if( forLabel ) {
@@ -57,16 +256,25 @@
 		return control ? control.id || control.name : text( label );
 	}
 
-	// Label / field pairs of the stock table, in order. Rows of <th><td> pairs, and the stock "titles row"
-	// of <td> labels followed by a row of their values (ID, Project, Category, View Status, dates).
+	function hasControl( cell ) {
+		return !!cell.querySelector( 'input:not([type="hidden"]), select, textarea' );
+	}
+
+	// Label / field pairs of the stock table, in order:
+	// - <th> label + <td> field, several to a row
+	// - <td class="category"> label + <td> field (custom fields)
+	// - the "titles row": <td> labels only, over a row of their values (ID, Project, Category, View Status, dates)
 	function pairs( table ) {
 		var list = [];
-		var rows = Array.prototype.slice.call( table.tBodies[0].rows );
+		var rows = toArray( table.tBodies[0].rows );
 		rows.forEach( function( tr, i ) {
-			var cells = Array.prototype.slice.call( tr.cells );
+			if( tr.dataset.mtValues ) {
+				return;
+			}
+			var cells = toArray( tr.cells );
 			var next = rows[i + 1];
-			var titles = cells.length > 1 && cells.every( function( cell ) { return cell.tagName === 'TD'; } )
-				&& next && next.cells.length === cells.length && !tr.dataset.mtValues;
+			var titles = cells.length > 1 && next && next.cells.length === cells.length
+				&& cells.every( function( cell ) { return cell.tagName === 'TD' && !hasControl( cell ); } );
 			if( titles ) {
 				next.dataset.mtValues = '1';
 				cells.forEach( function( cell, c ) {
@@ -76,7 +284,8 @@
 				return;
 			}
 			cells.forEach( function( cell, c ) {
-				if( cell.tagName === 'TH' && cells[c + 1] && cells[c + 1].tagName === 'TD' ) {
+				var isLabel = cell.tagName === 'TH' || cell.classList.contains( 'category' );
+				if( isLabel && cells[c + 1] && cells[c + 1].tagName === 'TD' && !cells[c + 1].classList.contains( 'category' ) ) {
 					list.push( { label: cell, field: cells[c + 1] } );
 				}
 			} );
@@ -85,7 +294,7 @@
 	}
 
 	function fieldsTable( section ) {
-		var table = el( 'table', 'mt-report-fields' + ( section.two ? ' mt-edit-fields--two' : '' ) );
+		var table = el( 'table', 'mt-report-fields' + ( section.grid ? ' mt-report-fields--grid' : '' ) );
 		table.appendChild( document.createElement( 'tbody' ) );
 		return table;
 	}
@@ -98,12 +307,12 @@
 			return;
 		}
 
-		// moves: { node, mark: its place in the stock form, home: its row in New form, rank }
+		// moves: { node, mark: its place in the stock form, home: its row in New form }
 		var moves = [];
-		function track( node, home, rank ) {
+		function track( node, home ) {
 			var mark = document.createComment( 'mt-edit-cell' );
 			node.parentNode.insertBefore( mark, node );
-			moves.push( { node: node, mark: mark, home: home, rank: rank } );
+			moves.push( { node: node, mark: mark, home: home } );
 		}
 
 		var tables = SECTIONS.map( fieldsTable );
@@ -128,14 +337,14 @@
 			var tr = document.createElement( 'tr' );
 			tr.dataset.rank = rank;
 			tables[index].tBodies[0].appendChild( tr );
-			track( pair.label, tr, rank );
-			track( pair.field, tr, rank );
+			track( pair.label, tr );
+			track( pair.field, tr );
 			if( OPTIONAL_TEXT.indexOf( key ) >= 0 ) {
 				optional.push( { row: tr, label: text( pair.label ), area: pair.field.querySelector( 'textarea' ) } );
 			}
 		} );
 		tables.forEach( function( t ) { // rows follow the section's listed order; ties keep the stock order
-			Array.prototype.slice.call( t.tBodies[0].rows )
+			toArray( t.tBodies[0].rows )
 				.sort( function( a, b ) { return a.dataset.rank - b.dataset.rank; } )
 				.forEach( function( row ) { t.tBodies[0].appendChild( row ); } );
 		} );
@@ -162,19 +371,15 @@
 		}
 		newForm.appendChild( head );
 
-		// Two columns of cards; a card shows only if the project uses one of its fields
-		var layout = el( 'div', 'mt-edit-layout' );
-		var columns = { main: el( 'div', 'mt-edit-main' ), side: el( 'div', 'mt-edit-side' ) };
+		// One column of cards; a card shows only if the project uses one of its fields
 		SECTIONS.forEach( function( section, i ) {
 			if( tables[i].tBodies[0].rows.length ) {
-				columns[section.column].appendChild( C.cardContent( { title: section.title, body: tables[i] } ) );
+				newForm.appendChild( C.cardContent( { title: section.title, body: tables[i] } ) );
 			}
 		} );
-		layout.appendChild( columns.main );
-		layout.appendChild( columns.side );
-		newForm.appendChild( layout );
 
-		// Empty optional texts fold behind a "+ Add ..." button, which opens the field and leaves
+		// Empty optional texts fold behind "+ Add ..." buttons, side by side under the description
+		var adds = el( 'div', 'mt-edit-adds' );
 		optional.forEach( function( item ) {
 			if( !item.area ) {
 				return;
@@ -186,14 +391,16 @@
 				add.hidden = true;
 				item.area.focus();
 			} );
-			item.row.parentNode.parentNode.parentNode.appendChild( add ); // after the card's table
+			adds.appendChild( add );
 			item.fold = function() {
 				var empty = !item.area.value.trim();
 				item.row.hidden = empty;
 				add.hidden = !empty;
 			};
-			item.fold();
 		} );
+		if( adds.children.length ) {
+			optional[0].row.parentNode.parentNode.parentNode.appendChild( adds ); // after the card's table
+		}
 
 		// Save bar, stuck to the bottom of the screen: says whether anything changed
 		var back = box.querySelector( '.widget-toolbar a' );
@@ -243,6 +450,8 @@
 			description.addEventListener( 'input', grow );
 		}
 
+		var rules = readRules();
+		var checks = rules ? editRules( form, rules ) : null;
 		var note = form.querySelector( '#bugnote_text' );
 		// The stock notes list under the form: Old form only
 		var notes = document.getElementById( 'bugnotes' );
@@ -284,6 +493,9 @@
 				if( notesBox ) {
 					notesBox.hidden = isNew;
 				}
+				if( checks ) {
+					checks[isNew ? 'on' : 'off']();
+				}
 			}
 		} );
 		parent.insertBefore( tabs.element, next );
@@ -297,6 +509,12 @@
 		var column = form.closest( '.col-md-12' );
 		for( var node = column && column.nextElementSibling; node; node = node.nextElementSibling ) {
 			node.hidden = true;
+		}
+		var rules = readRules();
+		var newStatus = form.querySelector( 'input[type="hidden"][name="status"]' );
+		var resolution = form.querySelector( '#resolution' );
+		if( rules && newStatus && resolution ) {
+			filterResolutions( rules, resolution, +newStatus.value, '' );
 		}
 	}
 
