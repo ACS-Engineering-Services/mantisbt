@@ -1,14 +1,14 @@
 /*
- * View Issue: the stock page in two tabs. "New view" lays the same parts out as a main column
- * (one issue card: id, title, badges, actions, description and the other texts; then
- * attachments, notes, history) and a sidebar (details, tags, relationships, monitors). "Old view" is the stock page. Nothing is copied but the header
- * badges: each part moves into the open tab, so forms, ids, anchors and plugin rows keep working.
+ * View Issue: the stock page in two tabs. "New view" lays the same parts out as one issue card
+ * (id, title, badges, actions, description, the other texts, attached files) above three tabs:
+ * Details (fields, tags, relationships, monitors), Activities & Notes (notes, add note) and
+ * History. "Old view" is the stock page. Nothing is copied but the header badges: each part
+ * moves into the open tab, so forms, ids, anchors and plugin rows keep working.
  */
 ( function() {
 	'use strict';
 
 	var TEXT_FIELDS = [ 'bug-description', 'bug-steps-to-reproduce', 'bug-additional-information' ];
-	var SIDE_BOXES = [ 'relationships', 'monitors' ];
 
 	function el( tag, className, text ) {
 		var node = document.createElement( tag );
@@ -80,13 +80,9 @@
 			Array.prototype.slice.call( buttons.childNodes ).forEach( function( node ) { track( node, actions ); } );
 		}
 
-		var main = el( 'div', 'mt-issue-main' );
-		var side = el( 'div', 'mt-issue-side' );
 		var details = fieldsTable( 'mt-issue-details' );
 		var tags = fieldsTable( 'mt-issue-fields' );
-		var attachments = fieldsTable( 'mt-issue-fields mt-issue-attachments' );
 		var texts = fieldsTable( 'mt-issue-fields mt-issue-text' );
-		var attachmentsTitle = '';
 
 		function pair( th, td ) {
 			if( !text( th ) || !td ) {
@@ -119,9 +115,8 @@
 			} else if( value && ( value.classList.contains( 'bug-tags' ) || ( value.classList.contains( 'bug-attach-tags' ) && value.querySelector( 'form' ) ) ) ) {
 				track( tr, tags.tBodies[0] );
 			} else if( value && value.classList.contains( 'bug-attach-tags' ) ) {
-				// core gives Attached Files the attach-tags class too; it has no form
-				attachmentsTitle = text( tr.querySelector( 'th' ) );
-				track( tr, attachments.tBodies[0] );
+				// core gives Attached Files the attach-tags class too; it has no form. It joins the texts
+				track( tr, texts.tBodies[0] );
 			} else {
 				// everything else is label/value pairs: core fields, custom fields, plugin rows
 				Array.prototype.slice.call( tr.cells ).forEach( function( cell ) {
@@ -135,40 +130,64 @@
 		function used( table ) {
 			return moves.some( function( move ) { return move.home === table.tBodies[0]; } );
 		}
-		// One issue card: id, title and badges, the actions, then description and the other texts
+		// One issue card: id, title and badges, the actions, then description, the other texts, files
 		var issue = el( 'div', 'mt-issue-card' );
 		issue.appendChild( head );
 		issue.appendChild( actions );
 		if( used( texts ) ) {
 			issue.appendChild( texts );
 		}
-		main.appendChild( C.cardContent( { body: issue } ) );
-		if( used( attachments ) ) {
-			main.appendChild( C.cardContent( { title: attachmentsTitle || 'Attachments', body: attachments } ) );
-		}
+
+		// Details tab: the fields card, and beside it tags, relationships, monitors and plugin boxes
+		var fieldsCol = el( 'div', 'mt-issue-main' );
+		var boxesCol = el( 'div', 'mt-issue-side' );
 		if( details.tBodies[0].rows.length ) {
-			side.appendChild( C.cardContent( { title: 'Details', body: details } ) );
+			fieldsCol.appendChild( C.cardContent( { title: 'Details', body: details } ) );
 		}
 		if( used( tags ) ) {
-			side.appendChild( C.cardContent( { title: text( table.querySelector( 'th.bug-tags' ) ) || 'Tags', body: tags } ) );
+			boxesCol.appendChild( C.cardContent( { title: text( table.querySelector( 'th.bug-tags' ) ) || 'Tags', body: tags } ) );
 		}
+		var detailsPanel = el( 'div', 'mt-issue-grid' );
+		detailsPanel.id = 'mt-issue-tab-details';
+		detailsPanel.appendChild( fieldsCol );
+		detailsPanel.appendChild( boxesCol );
+		var notesPanel = el( 'div', 'mt-issue-stack' );
+		notesPanel.id = 'mt-issue-tab-notes';
+		var historyPanel = el( 'div', 'mt-issue-stack' );
+		historyPanel.id = 'mt-issue-tab-history';
 
-		// The other stock boxes (relationships, monitors, notes, add note, history, plugin boxes)
+		// The other stock boxes: notes and the add note form, history, the rest to Details
 		var boxCol = box.closest( '.row > *' );
 		Array.prototype.slice.call( row.children ).forEach( function( col ) {
 			if( col === boxCol ) {
 				return;
 			}
-			var inner = col.querySelector( '.widget-box[id]' );
-			track( col, inner && SIDE_BOXES.indexOf( inner.id ) >= 0 ? side : main );
+			var home = boxesCol;
+			if( col.querySelector( '#bugnotes, #bugnoteadd' ) ) {
+				home = notesPanel;
+			} else if( col.querySelector( '#history' ) ) {
+				home = historyPanel;
+			}
+			track( col, home );
 		} );
 
-		var grid = el( 'div', 'mt-issue-grid' );
-		grid.appendChild( main );
-		grid.appendChild( side );
+		var notes = document.querySelectorAll( '#bugnotes tr.bugnote' ).length;
+		var sections = C.tabContent( {
+			label: 'Issue sections',
+			tabs: [
+				{ label: 'Details', panel: detailsPanel },
+				{ label: 'Activities & Notes', count: notes, panel: notesPanel },
+				{ label: 'History', panel: historyPanel }
+			].filter( function( item ) {
+				return moves.some( function( move ) { return move.home === item.panel; } ) || item.panel === detailsPanel;
+			} )
+		} );
+		sections.element.classList.add( 'mt-issue-sections' );
+
 		var newView = el( 'div' );
 		newView.id = 'mt-issue-new';
-		newView.appendChild( grid );
+		newView.appendChild( C.cardContent( { body: issue } ) );
+		newView.appendChild( sections.element );
 
 		row.id = row.id || 'mt-issue-old';
 		var parent = row.parentNode, next = row.nextSibling;
@@ -185,12 +204,24 @@
 		} );
 		parent.insertBefore( tabs.element, next );
 		tabs.select( 0 );
+		sections.select( 0 );
 
-		// Links to a note (#c12) or a box (#history) scrolled before the parts moved
-		var target = location.hash && document.getElementById( location.hash.slice( 1 ) );
-		if( target ) {
+		// Links to a note (#c12) or a box (#history): open the section tab that holds it, then scroll.
+		// On load the browser scrolled before the parts moved, so do it again
+		function showHash() {
+			var target = location.hash && document.getElementById( location.hash.slice( 1 ) );
+			if( !target || !newView.contains( target ) ) {
+				return;
+			}
+			sections.tabs.forEach( function( tab, i ) {
+				if( document.getElementById( tab.getAttribute( 'aria-controls' ) ).contains( target ) ) {
+					sections.select( i );
+				}
+			} );
 			target.scrollIntoView();
 		}
+		showHash();
+		window.addEventListener( 'hashchange', showHash );
 	}
 
 	if( document.readyState === 'loading' ) {

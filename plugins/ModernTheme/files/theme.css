@@ -1386,6 +1386,7 @@
 	}
 }
 :root .mt-issue-main,
+:root .mt-issue-stack,
 :root .mt-issue-side {
 	display: flex;
 	flex-direction: column;
@@ -1394,12 +1395,14 @@
 }
 /* Stock boxes: full width of their column, no Bootstrap gutter or spacer */
 :root .mt-issue-main > [class*="col-"],
+:root .mt-issue-stack > [class*="col-"],
 :root .mt-issue-side > [class*="col-"] {
 	float: none;
 	padding: 0;
 	width: auto;
 }
 :root .mt-issue-main .space-10,
+:root .mt-issue-stack .space-10,
 :root .mt-issue-side .space-10 {
 	display: none;
 }
@@ -1449,10 +1452,6 @@
 	font-size: 12px;
 	letter-spacing: .04em;
 	text-transform: uppercase;
-}
-/* The card title already names it */
-:root .mt-issue-attachments > tbody > tr > th {
-	display: none;
 }
 :root .mt-issue-text > tbody > tr > td {
 	color: var(--mt-text);
@@ -1545,4 +1544,25 @@
 		content: "";
 		display: table;
 	}
+}
+/* The tabs under the issue card take you there; the jump links would point into a hidden tab */
+:root .mt-issue-actions .widget-toolbox a[href="#bugnotes"],
+:root .mt-issue-actions .widget-toolbox a[href="#history"] {
+	display: none;
+}
+/* Details tab: fields two to a row when the card is wide enough */
+@media (min-width: 1200px) {
+	:root .mt-issue-details > tbody {
+		column-gap: 28px;
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+	/* a rule above every row but the first line of the two columns */
+	:root .mt-issue-details > tbody > tr:nth-child(2) {
+		border-top: 0;
+	}
+}
+/* The section tabs' panels are flex and grid boxes; keep the hidden attribute in charge */
+#mt-issue-new [role="tabpanel"][hidden] {
+	display: none;
 }
