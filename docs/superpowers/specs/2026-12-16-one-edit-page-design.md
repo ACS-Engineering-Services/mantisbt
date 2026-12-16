@@ -55,3 +55,12 @@ Add a note (optional) closed box, opens on click
 ## Left to the builder
 - Exact section for rare rows (platform/OS/build, sponsorship): Details if a known field, else More details.
 - How the Change Status page knows it came from the New view (a `#new` mark on the Close/Reopen form action).
+
+## Update: organized New form (approved 2026-12-16)
+- Title, then one read-only line: project · reported by · submitted · updated (ID / project / date cells stay in
+  the stock table, Old form only).
+- Two columns: left "What's the issue" (summary, description that grows, steps and additional info folded
+  behind "+ Add ..." while empty), More details, Add a note; right Status, Classification, Version & environment,
+  two fields to a row. Phones and tablets: one column, Status first.
+- Save bar stuck to the bottom: "No changes yet" / "You have unsaved changes", Cancel, Save changes; the browser
+  warns before leaving with unsaved changes.

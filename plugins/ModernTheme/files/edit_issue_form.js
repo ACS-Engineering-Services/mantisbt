@@ -1,8 +1,11 @@
 /*
  * Edit Issue (bug_update_page.php): the stock form in two tabs, like Report Issue. "Old form" is the stock
- * table. "New form" moves the same label / field cells into section cards: Status & assignment, Details,
- * Describe the issue, More details, Add a note. One <form> holds both, so values, the security token,
- * custom and plugin fields come along and none is sent twice. Edit from the Old view opens Old form (#old).
+ * table. "New form" moves the same label / field cells into cards in two columns: the issue text on the left
+ * (What's the issue, More details, Add a note), the dropdowns on the right (Status, Classification,
+ * Version & environment), and a save bar that stays at the bottom of the screen. Read-only facts (ID,
+ * project, dates) stay in the stock table and show as one line under the title. One <form> holds both
+ * tabs, so values, the security token, custom and plugin fields come along and none is sent twice.
+ * Edit from the Old view opens Old form (#old).
  *
  * Change Status (bug_change_status_page.php): opened from the New view (#new, Close / Reopen), only the
  * status form shows; the copy of the issue under it is hidden.
@@ -11,21 +14,38 @@
 	'use strict';
 
 	// Cells go to a section by their key: the label's "for", else the first control's name, else the label text.
-	// Anything not listed (custom fields, plugin fields) goes to "More details", so none is lost.
+	// Anything not listed and not read-only (custom fields, plugin fields) goes to "More details", so none is lost.
 	var SECTIONS = [
-		{ title: 'Status & assignment', grid: true, fields: [ 'status', 'resolution', 'handler_id', 'fixed_in_version' ] },
-		{ title: 'Details', grid: true, fields: [
+		{ title: 'What\'s the issue', column: 'main', fields: [ 'summary', 'description', 'steps_to_reproduce', 'additional_information' ] },
+		{ title: 'More details', column: 'main', fields: [] },
+		{ title: 'Add a note (optional)', column: 'main', fields: [ 'bugnote_text', 'private', 'time_tracking' ] },
+		{ title: 'Status', column: 'side', two: true, fields: [ 'status', 'resolution', 'handler_id', 'fixed_in_version' ] },
+		{ title: 'Classification', column: 'side', two: true, fields: [
 			'category_id', 'priority', 'severity', 'reproducibility', 'view_state', 'Reporter', 'reporter_id',
-			'version', 'target_version', 'due_date', 'eta', 'projection', 'platform', 'os', 'os_build', 'build',
-			'ID', 'Project', 'Date Submitted', 'Last Update' ] },
-		{ title: 'Describe the issue', fields: [ 'summary', 'description', 'steps_to_reproduce', 'additional_information' ] },
-		{ title: 'More details', fields: [] },
-		{ title: 'Add a note (optional)', fields: [ 'bugnote_text', 'private', 'time_tracking' ] }
+			'projection', 'eta', 'due_date' ] },
+		{ title: 'Version & environment', column: 'side', two: true, fields: [
+			'version', 'target_version', 'build', 'platform', 'os', 'os_build' ] }
 	];
-	var MORE = 3;
+	var MORE = 1;
+	// Shown in the line under the title instead of as fields
+	var READ_ONLY = [ 'ID', 'Project', 'Date Submitted', 'Last Update' ];
+	// Folded behind "+ Add ..." while empty
+	var OPTIONAL_TEXT = [ 'steps_to_reproduce', 'additional_information' ];
+	var HINTS = { platform: 'e.g. Desktop', os: 'e.g. Windows 11', os_build: 'e.g. 23H2' };
 
 	function text( node ) {
 		return node ? node.textContent.replace( /\s+/g, ' ' ).trim() : '';
+	}
+
+	function el( tag, className, content ) {
+		var node = document.createElement( tag );
+		if( className ) {
+			node.className = className;
+		}
+		if( content ) {
+			node.textContent = content;
+		}
+		return node;
 	}
 
 	function cellKey( label, field ) {
@@ -64,9 +84,8 @@
 		return list;
 	}
 
-	function fieldsTable() {
-		var table = document.createElement( 'table' );
-		table.className = 'mt-report-fields';
+	function fieldsTable( section ) {
+		var table = el( 'table', 'mt-report-fields' + ( section.two ? ' mt-edit-fields--two' : '' ) );
 		table.appendChild( document.createElement( 'tbody' ) );
 		return table;
 	}
@@ -79,7 +98,7 @@
 			return;
 		}
 
-		// moves: { node, mark: its place in the stock form, home: its place in New form, rank }
+		// moves: { node, mark: its place in the stock form, home: its row in New form, rank }
 		var moves = [];
 		function track( node, home, rank ) {
 			var mark = document.createComment( 'mt-edit-cell' );
@@ -88,8 +107,17 @@
 		}
 
 		var tables = SECTIONS.map( fieldsTable );
+		var facts = {};
+		var optional = [];
 		pairs( table ).forEach( function( pair, order ) {
 			var key = cellKey( pair.label, pair.field );
+			if( READ_ONLY.indexOf( key ) >= 0 ) {
+				facts[key] = text( pair.field ); // the cells stay in the stock table (Old form)
+				return;
+			}
+			if( key === 'Reporter' ) { // its cell also holds the hidden "[Edit]" reporter picker
+				facts.Reporter = text( pair.field ).replace( /\s*\[.*$/, '' );
+			}
 			var index = MORE, rank = 1000 + order;
 			SECTIONS.forEach( function( section, i ) {
 				if( section.fields.indexOf( key ) >= 0 ) {
@@ -98,82 +126,127 @@
 				}
 			} );
 			var tr = document.createElement( 'tr' );
+			tr.dataset.rank = rank;
 			tables[index].tBodies[0].appendChild( tr );
 			track( pair.label, tr, rank );
 			track( pair.field, tr, rank );
+			if( OPTIONAL_TEXT.indexOf( key ) >= 0 ) {
+				optional.push( { row: tr, label: text( pair.label ), area: pair.field.querySelector( 'textarea' ) } );
+			}
+		} );
+		tables.forEach( function( t ) { // rows follow the section's listed order; ties keep the stock order
+			Array.prototype.slice.call( t.tBodies[0].rows )
+				.sort( function( a, b ) { return a.dataset.rank - b.dataset.rank; } )
+				.forEach( function( row ) { t.tBodies[0].appendChild( row ); } );
 		} );
 
-		var newForm = document.createElement( 'div' );
+		var newForm = el( 'div' );
 		newForm.id = 'mt-edit-new';
 
-		// Header: id and summary, Cancel (the stock "Back to Issue" link) and Update
+		// Title: id and summary, then the read-only facts in one line
 		var bugId = form.querySelector( 'input[name="bug_id"]' );
 		var summary = form.querySelector( '#summary' );
-		var back = box.querySelector( '.widget-toolbar a' );
-		var submit = form.querySelector( 'input[type="submit"]' );
-		var head = document.createElement( 'div' );
-		head.className = 'mt-edit-head';
-		var title = document.createElement( 'h2' );
-		title.className = 'mt-edit-head__title';
-		var idText = document.createElement( 'span' );
-		idText.className = 'mt-edit-head__id';
-		idText.textContent = bugId ? '#' + ( '000000' + bugId.value ).slice( -7 ) : '';
-		title.appendChild( idText );
+		var head = el( 'div', 'mt-edit-head' );
+		var title = el( 'h2', 'mt-edit-head__title' );
+		title.appendChild( el( 'span', 'mt-edit-head__id', bugId ? '#' + ( '000000' + bugId.value ).slice( -7 ) : '' ) );
 		title.appendChild( document.createTextNode( ' ' + ( summary ? summary.value : '' ) ) );
-		var buttons = document.createElement( 'div' );
-		buttons.className = 'mt-edit-head__actions';
-		if( back ) {
-			var cancel = document.createElement( 'a' );
-			cancel.className = 'btn btn-white btn-round';
-			cancel.href = back.href;
-			cancel.textContent = 'Cancel';
-			buttons.appendChild( cancel );
-		}
-		var update = document.createElement( 'button' );
-		update.type = 'submit';
-		update.className = 'btn btn-primary btn-round';
-		update.textContent = submit ? submit.value : 'Update';
-		buttons.appendChild( update );
 		head.appendChild( title );
-		head.appendChild( buttons );
+		var meta = [
+			facts.Project,
+			facts.Reporter && 'reported by ' + facts.Reporter,
+			facts['Date Submitted'] && 'submitted ' + facts['Date Submitted'],
+			facts['Last Update'] && 'updated ' + facts['Last Update']
+		].filter( Boolean );
+		if( meta.length ) {
+			head.appendChild( el( 'p', 'mt-edit-head__meta', meta.join( ' · ' ) ) );
+		}
 		newForm.appendChild( head );
 
+		// Two columns of cards; a card shows only if the project uses one of its fields
+		var layout = el( 'div', 'mt-edit-layout' );
+		var columns = { main: el( 'div', 'mt-edit-main' ), side: el( 'div', 'mt-edit-side' ) };
 		SECTIONS.forEach( function( section, i ) {
-			var used = moves.some( function( move ) { return move.home.parentNode === tables[i].tBodies[0]; } );
-			if( used ) { // a section shows only if the project uses one of its fields
-				tables[i].classList.toggle( 'mt-report-fields--grid', !!section.grid );
-				newForm.appendChild( C.cardContent( { title: section.title, body: tables[i] } ) );
+			if( tables[i].tBodies[0].rows.length ) {
+				columns[section.column].appendChild( C.cardContent( { title: section.title, body: tables[i] } ) );
+			}
+		} );
+		layout.appendChild( columns.main );
+		layout.appendChild( columns.side );
+		newForm.appendChild( layout );
+
+		// Empty optional texts fold behind a "+ Add ..." button, which opens the field and leaves
+		optional.forEach( function( item ) {
+			if( !item.area ) {
+				return;
+			}
+			var add = el( 'button', 'mt-edit-add', '+ Add ' + item.label.toLowerCase() );
+			add.type = 'button';
+			add.addEventListener( 'click', function() {
+				item.row.hidden = false;
+				add.hidden = true;
+				item.area.focus();
+			} );
+			item.row.parentNode.parentNode.parentNode.appendChild( add ); // after the card's table
+			item.fold = function() {
+				var empty = !item.area.value.trim();
+				item.row.hidden = empty;
+				add.hidden = !empty;
+			};
+			item.fold();
+		} );
+
+		// Save bar, stuck to the bottom of the screen: says whether anything changed
+		var back = box.querySelector( '.widget-toolbar a' );
+		var bar = el( 'div', 'mt-edit-bar' );
+		var state = el( 'span', 'mt-edit-bar__state', 'No changes yet' );
+		state.setAttribute( 'aria-live', 'polite' );
+		var buttons = el( 'div', 'mt-edit-bar__actions' );
+		if( back ) {
+			var cancel = el( 'a', 'btn btn-white btn-round', 'Cancel' );
+			cancel.href = back.href;
+			buttons.appendChild( cancel );
+		}
+		var save = el( 'button', 'btn btn-primary btn-round mt-edit-save', 'Save changes' );
+		save.type = 'submit';
+		buttons.appendChild( save );
+		bar.appendChild( state );
+		bar.appendChild( buttons );
+		newForm.appendChild( bar );
+
+		var dirty = false, submitting = false;
+		function changed() {
+			if( !dirty ) {
+				dirty = true;
+				state.textContent = 'You have unsaved changes';
+				bar.classList.add( 'is-dirty' );
+			}
+		}
+		form.addEventListener( 'input', changed );
+		form.addEventListener( 'change', changed );
+		form.addEventListener( 'submit', function() { submitting = true; } );
+		window.addEventListener( 'beforeunload', function( event ) {
+			if( dirty && !submitting ) {
+				event.preventDefault();
+				event.returnValue = ''; // the browser shows its own "leave site?" message
 			}
 		} );
 
-		// Bottom: the stock bottom Update button
-		var toolboxes = box.querySelectorAll( ':scope > .widget-toolbox' );
-		if( toolboxes.length ) {
-			var footer = document.createElement( 'div' );
-			footer.className = 'mt-report-footer';
-			track( toolboxes[toolboxes.length - 1], footer, 0 );
-			newForm.appendChild( footer );
+		// The description grows with its text in New form
+		var description = form.querySelector( '#description' );
+		function grow() {
+			if( description && newForm.contains( description ) ) {
+				description.style.height = 'auto';
+				description.style.height = Math.max( 140, description.scrollHeight + 2 ) + 'px';
+			}
+		}
+		if( description ) {
+			description.addEventListener( 'input', grow );
 		}
 
-		// The note box stays small until used, like the issue page's comment box
 		var note = form.querySelector( '#bugnote_text' );
-
 		// The stock notes list under the form: Old form only
 		var notes = document.getElementById( 'bugnotes' );
 		var notesBox = notes && notes.closest( '.col-md-12' );
-
-		// New form fills each section in the listed order; stable sort keeps the stock order for ties
-		var ordered = moves.slice().sort( function( a, b ) { return a.rank - b.rank; } );
-		// Rows of a section follow its rank too
-		tables.forEach( function( t ) {
-			var rows = Array.prototype.slice.call( t.tBodies[0].rows );
-			rows.sort( function( a, b ) { return rankOf( a ) - rankOf( b ); } );
-			rows.forEach( function( row ) { t.tBodies[0].appendChild( row ); } );
-		} );
-		function rankOf( row ) {
-			var move = moves.filter( function( m ) { return m.home === row; } )[0];
-			return move ? move.rank : 0;
-		}
 
 		box.id = box.id || 'mt-edit-old';
 		var parent = box.parentNode, next = box.nextSibling;
@@ -181,17 +254,35 @@
 			label: 'Edit issue form layouts',
 			tabs: [ { label: 'New form', panel: newForm }, { label: 'Old form', panel: box } ],
 			onSelect: function( index ) {
-				if( index === 0 ) {
-					ordered.forEach( function( move ) { move.home.appendChild( move.node ); } );
-				} else {
-					moves.forEach( function( move ) { move.mark.parentNode.insertBefore( move.node, move.mark ); } );
-				}
+				var isNew = index === 0;
+				moves.forEach( function( move ) {
+					if( isNew ) {
+						move.home.appendChild( move.node );
+					} else {
+						move.mark.parentNode.insertBefore( move.node, move.mark );
+					}
+				} );
+				optional.forEach( function( item ) {
+					if( item.fold && isNew ) {
+						item.fold();
+					}
+				} );
 				if( note ) {
-					note.placeholder = index === 0 ? 'Write a note...' : '';
-					note.classList.toggle( 'mt-edit-note', index === 0 );
+					note.placeholder = isNew ? 'Write a note...' : '';
+					note.classList.toggle( 'mt-edit-note', isNew );
+				}
+				Object.keys( HINTS ).forEach( function( id ) {
+					var input = document.getElementById( id );
+					if( input ) {
+						input.placeholder = isNew ? HINTS[id] : '';
+					}
+				} );
+				if( description ) {
+					description.style.height = '';
+					grow();
 				}
 				if( notesBox ) {
-					notesBox.hidden = index === 0;
+					notesBox.hidden = isNew;
 				}
 			}
 		} );

@@ -1224,29 +1224,126 @@
 	overflow: visible;
 }
 
-/* Edit Issue New form (edit_issue_form.js): same section cards as Report Issue, under an id + summary header */
-.mt-edit-head {
-	align-items: center;
-	display: flex;
-	flex-wrap: wrap;
-	gap: 10px 16px;
-	justify-content: space-between;
-}
+/* Edit Issue New form (edit_issue_form.js): title and facts line, the issue text on the left and the
+   dropdowns on the right in Report Issue's section cards, and a save bar stuck to the bottom of the screen */
 .mt-edit-head__title {
 	color: var(--mt-text-strong);
 	font-size: 20px;
 	font-weight: 600;
 	margin: 0;
-	min-width: 0;
 	overflow-wrap: anywhere;
 }
 .mt-edit-head__id {
 	color: var(--mt-faint);
 	font-weight: 500;
 }
-.mt-edit-head__actions {
+.mt-edit-head__meta {
+	color: var(--mt-muted);
+	font-size: 13px;
+	margin: 4px 0 0;
+}
+.mt-edit-layout {
+	align-items: start;
+	display: grid;
+	gap: 16px;
+	grid-template-columns: minmax(0, 1fr) 360px;
+}
+.mt-edit-main,
+.mt-edit-side {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	min-width: 0;
+}
+/* Phones and tablets: one column, status first since that is what an edit usually changes */
+@media (max-width: 991px) {
+	.mt-edit-layout {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	.mt-edit-side {
+		order: -1;
+	}
+}
+/* Sidebar cards: two fields to a row */
+:root .mt-report-fields.mt-edit-fields--two > tbody {
+	display: grid;
+	gap: 0 12px;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+/* Platform / OS / OS Version (typeahead inputs): fit their cell and match the dropdowns beside them */
+#mt-edit-new .mt-edit-fields--two .twitter-typeahead,
+#mt-edit-new .mt-edit-fields--two input.typeahead {
+	font-size: 12px;
+	max-width: 100%;
+	min-width: 0;
+	width: 100% !important;
+}
+/* the rows' display:block would beat [hidden] (folded optional texts) */
+#mt-edit-new .mt-report-fields > tbody > tr[hidden] {
+	display: none;
+}
+/* Status: its colour square sits beside the dropdown, not above it */
+#mt-edit-new td:has(> .fa-status-box) {
+	align-items: center;
+	display: flex !important;
+	gap: 6px;
+}
+#mt-edit-new td:has(> .fa-status-box) > select {
+	flex: 1;
+	min-width: 0;
+}
+/* "+ Add steps to reproduce": opens an empty optional text */
+.mt-edit-add {
+	background: transparent;
+	border: 1px dashed var(--mt-border);
+	border-radius: 8px;
+	color: var(--mt-muted);
+	display: block;
+	font-size: 13px;
+	margin: 0 14px 12px;
+	padding: 7px 12px;
+	text-align: left;
+	width: calc(100% - 28px);
+}
+.mt-edit-add:hover {
+	border-color: var(--mt-accent);
+	color: var(--mt-text-strong);
+}
+.mt-edit-add:focus-visible {
+	outline: 2px solid var(--mt-accent);
+	outline-offset: 1px;
+}
+.mt-edit-add[hidden] {
+	display: none;
+}
+/* Save bar: elevated because it floats over the cards while scrolling */
+.mt-edit-bar {
+	align-items: center;
+	background: var(--mt-surface);
+	border: 1px solid var(--mt-border);
+	border-radius: var(--mt-radius-lg);
+	bottom: 12px;
+	box-shadow: 0 6px 24px rgba(0, 0, 0, .18);
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px 16px;
+	justify-content: space-between;
+	padding: 10px 14px;
+	position: sticky;
+	z-index: 5;
+}
+.mt-edit-bar__state {
+	color: var(--mt-muted);
+	font-size: 13px;
+}
+.mt-edit-bar.is-dirty .mt-edit-bar__state {
+	color: var(--mt-text-strong);
+	font-weight: 600;
+}
+.mt-edit-bar__actions {
 	display: flex;
 	gap: 8px;
+	margin-left: auto;
 }
 /* The stock "titles row" labels (ID, Project, Category, View Status, dates) are <td>s: styled like the <th> labels */
 #mt-edit-new .mt-report-fields > tbody > tr > td.mt-edit-label {
@@ -1467,15 +1564,13 @@
 }
 /* Edit is the main action */
 #mt-issue-new .mt-ih__edit input[type="submit"],
-#mt-edit-new .mt-edit-head__actions button[type="submit"],
-#mt-edit-new .mt-report-footer input[type="submit"] {
+#mt-edit-new .mt-edit-save {
 	background: #2563eb !important;
 	border-color: #2563eb !important;
 	color: #fff !important;
 }
 #mt-issue-new .mt-ih__edit input[type="submit"]:hover,
-#mt-edit-new .mt-edit-head__actions button[type="submit"]:hover,
-#mt-edit-new .mt-report-footer input[type="submit"]:hover {
+#mt-edit-new .mt-edit-save:hover {
 	background: #1d4ed8 !important;
 }
 #mt-issue-new .mt-btn--ghost {
