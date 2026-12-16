@@ -1,7 +1,7 @@
 /*
- * View Issue: the stock page in two tabs. "New view" lays the same parts out as a header,
- * a main column (texts, attachments, notes, history) and a sidebar (details, tags,
- * relationships, monitors). "Old view" is the stock page. Nothing is copied but the header
+ * View Issue: the stock page in two tabs. "New view" lays the same parts out as a main column
+ * (one issue card: id, title, badges, actions, description and the other texts; then
+ * attachments, notes, history) and a sidebar (details, tags, relationships, monitors). "Old view" is the stock page. Nothing is copied but the header
  * badges: each part moves into the open tab, so forms, ids, anchors and plugin rows keep working.
  */
 ( function() {
@@ -84,8 +84,9 @@
 		var side = el( 'div', 'mt-issue-side' );
 		var details = fieldsTable( 'mt-issue-details' );
 		var tags = fieldsTable( 'mt-issue-fields' );
-		var attachments = fieldsTable( 'mt-issue-fields mt-issue-text' );
-		var texts = [];
+		var attachments = fieldsTable( 'mt-issue-fields mt-issue-attachments' );
+		var texts = fieldsTable( 'mt-issue-fields mt-issue-text' );
+		var attachmentsTitle = '';
 
 		function pair( th, td ) {
 			if( !text( th ) || !td ) {
@@ -112,15 +113,14 @@
 			var value = tr.querySelector( 'td' );
 			var field = TEXT_FIELDS.filter( function( name ) { return value && value.classList.contains( name ); } )[0];
 			if( field ) {
-				var card = fieldsTable( 'mt-issue-fields mt-issue-text' );
-				texts.push( { title: text( tr.querySelector( 'th' ) ), body: card } );
-				track( tr, card.tBodies[0] );
+				track( tr, texts.tBodies[0] );
 			} else if( value && value.classList.contains( 'bug-summary' ) ) {
 				// shown as the header title
 			} else if( value && ( value.classList.contains( 'bug-tags' ) || ( value.classList.contains( 'bug-attach-tags' ) && value.querySelector( 'form' ) ) ) ) {
 				track( tr, tags.tBodies[0] );
 			} else if( value && value.classList.contains( 'bug-attach-tags' ) ) {
 				// core gives Attached Files the attach-tags class too; it has no form
+				attachmentsTitle = text( tr.querySelector( 'th' ) );
 				track( tr, attachments.tBodies[0] );
 			} else {
 				// everything else is label/value pairs: core fields, custom fields, plugin rows
@@ -132,12 +132,19 @@
 			}
 		} );
 
-		texts.forEach( function( item ) { main.appendChild( C.cardContent( item ) ); } );
 		function used( table ) {
 			return moves.some( function( move ) { return move.home === table.tBodies[0]; } );
 		}
+		// One issue card: id, title and badges, the actions, then description and the other texts
+		var issue = el( 'div', 'mt-issue-card' );
+		issue.appendChild( head );
+		issue.appendChild( actions );
+		if( used( texts ) ) {
+			issue.appendChild( texts );
+		}
+		main.appendChild( C.cardContent( { body: issue } ) );
 		if( used( attachments ) ) {
-			main.appendChild( C.cardContent( { title: text( attachments.querySelector( 'th' ) ) || 'Attachments', body: attachments } ) );
+			main.appendChild( C.cardContent( { title: attachmentsTitle || 'Attachments', body: attachments } ) );
 		}
 		if( details.tBodies[0].rows.length ) {
 			side.appendChild( C.cardContent( { title: 'Details', body: details } ) );
@@ -161,8 +168,6 @@
 		grid.appendChild( side );
 		var newView = el( 'div' );
 		newView.id = 'mt-issue-new';
-		newView.appendChild( head );
-		newView.appendChild( actions );
 		newView.appendChild( grid );
 
 		row.id = row.id || 'mt-issue-old';

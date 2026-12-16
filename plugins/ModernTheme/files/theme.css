@@ -1354,22 +1354,25 @@
 	padding: 5px 10px;
 	text-transform: capitalize;
 }
+/* The issue card: title row, then actions between two rules, then the issue text */
+:root .mt-issue-card {
+	padding: 16px 18px 18px;
+}
 :root .mt-issue-actions {
 	align-items: center;
-	background: var(--mt-surface);
-	border: 1px solid var(--mt-border);
-	border-radius: var(--mt-radius-lg);
+	border-bottom: 1px solid var(--mt-border);
+	border-top: 1px solid var(--mt-border);
 	display: flex;
 	flex-wrap: wrap;
 	gap: 8px;
-	padding: 8px 12px;
+	margin-top: 14px;
+	padding: 10px 0;
 }
 :root .mt-issue-actions .widget-toolbox {
 	background: transparent;
 	border: 0;
 	flex-basis: 100%;
-	padding: 0 0 8px;
-	border-bottom: 1px solid var(--mt-border) !important;
+	padding: 0;
 }
 :root .mt-issue-grid {
 	align-items: start;
@@ -1434,8 +1437,21 @@
 	font-weight: 600;
 	margin-bottom: 4px;
 }
-/* The card title already names these */
+:root .mt-issue-card .mt-issue-text {
+	padding: 16px 0 0;
+}
+:root .mt-issue-text > tbody > tr + tr {
+	margin-top: 16px;
+}
+/* Small section labels inside the issue card: Description, Steps to Reproduce, ... */
 :root .mt-issue-text > tbody > tr > th {
+	color: var(--mt-faint);
+	font-size: 12px;
+	letter-spacing: .04em;
+	text-transform: uppercase;
+}
+/* The card title already names it */
+:root .mt-issue-attachments > tbody > tr > th {
 	display: none;
 }
 :root .mt-issue-text > tbody > tr > td {
@@ -1473,4 +1489,60 @@
 /* Tags card: its title already says Tags */
 :root .mt-issue-fields th.bug-tags {
 	display: none;
+}
+/* Stock boxes in the New view get the card header look: same size and padding as card titles */
+#mt-issue-new .widget-box > .widget-header {
+	align-items: center;
+	display: flex;
+	min-height: 0;
+	padding: 10px 14px;
+}
+#mt-issue-new .widget-box > .widget-header > .widget-title {
+	flex: 1;
+	font-size: 14px;
+	line-height: 1.4;
+	margin: 0;
+}
+#mt-issue-new .widget-box > .widget-header > .widget-title > .ace-icon {
+	display: none;
+}
+#mt-issue-new .widget-box > .widget-header > .widget-toolbar {
+	line-height: 1;
+	padding: 0;
+}
+#mt-issue-new .widget-box > .widget-header > .widget-toolbar:before {
+	display: none;
+}
+/* Only Activities collapses; the others always show, also when collapsed in the Old view
+   (ACE hides the body with a class and an inline style) */
+#mt-issue-new .widget-box:not(#bugnotes) > .widget-header > .widget-toolbar {
+	display: none;
+}
+#mt-issue-new .widget-box:not(#bugnotes) > .widget-body {
+	display: block !important;
+}
+#mt-issue-new .widget-box.collapsed:not(#bugnotes) > .widget-header {
+	border-radius: var(--mt-radius-lg) var(--mt-radius-lg) 0 0;
+}
+/* Activities: fixed height, the notes scroll inside it */
+#mt-issue-new #bugnotes > .widget-body > .widget-main {
+	max-height: 520px;
+	overflow-y: auto;
+}
+/* Phones: each note stacks its author block over its text, so Activities never scrolls sideways */
+@media (max-width: 767px) {
+	#mt-issue-new #bugnotes tr.bugnote,
+	#mt-issue-new #bugnotes tr.bugnote > td {
+		display: block;
+		white-space: normal; /* Bootstrap's .table-responsive sets nowrap on phones */
+		width: auto;
+	}
+	#mt-issue-new #bugnotes tr.bugnote > td.category {
+		border-bottom: 0;
+	}
+	#mt-issue-new #bugnotes tr.bugnote > td.category::after {
+		clear: both;
+		content: "";
+		display: table;
+	}
 }
