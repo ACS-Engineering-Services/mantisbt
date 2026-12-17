@@ -1237,6 +1237,13 @@
 	color: var(--mt-faint);
 	font-weight: 500;
 }
+.mt-edit-head__summary {
+	color: var(--mt-text-strong);
+	font-size: 15px;
+	font-weight: 500;
+	margin: 4px 0 0;
+	overflow-wrap: anywhere;
+}
 .mt-edit-head__meta {
 	color: var(--mt-muted);
 	font-size: 13px;

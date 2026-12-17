@@ -352,14 +352,17 @@
 		var newForm = el( 'div' );
 		newForm.id = 'mt-edit-new';
 
-		// Title: id and summary, then the read-only facts in one line
+		// Title says this is an edit, so the page is not mistaken for Report Issue (same tabs and cards);
+		// then the summary, then the read-only facts in one line
 		var bugId = form.querySelector( 'input[name="bug_id"]' );
 		var summary = form.querySelector( '#summary' );
 		var head = el( 'div', 'mt-edit-head' );
-		var title = el( 'h2', 'mt-edit-head__title' );
+		var title = el( 'h2', 'mt-edit-head__title', 'Edit issue ' );
 		title.appendChild( el( 'span', 'mt-edit-head__id', bugId ? '#' + ( '000000' + bugId.value ).slice( -7 ) : '' ) );
-		title.appendChild( document.createTextNode( ' ' + ( summary ? summary.value : '' ) ) );
 		head.appendChild( title );
+		if( summary && summary.value ) {
+			head.appendChild( el( 'p', 'mt-edit-head__summary', summary.value ) );
+		}
 		var meta = [
 			facts.Project,
 			facts.Reporter && 'reported by ' + facts.Reporter,
