@@ -1,6 +1,6 @@
 /*
  * View Issue: the stock page in two tabs. "Old view" is the stock page. "New view" is an issue
- * header (id, status, title, project, chips, Edit / More, prev / next; Assign / Change Status only without Edit)
+ * header (id, status, title, project, chips, Edit / Change Status / Assign / More, prev / next)
  * over five tabs: Overview (issue details and description, activity feed with the add note
  * form, and a sidebar with tags, relationships, watchers and latest updates), Activity,
  * History, Attachments and Related Issues.
@@ -8,6 +8,7 @@
  * Every button, form and link is the stock one, moved: each part moves into the open tab and
  * back to its marker for Old view, so tokens, ids, plugin rows and scripts keep working.
  * Copies are only made of display text: header labels, feed author lines, history entries.
+ * Change Status and Assign stay in the stock table; their New view buttons open dialogs (issue_dialogs.js).
  */
 ( function() {
 	'use strict';
@@ -178,9 +179,8 @@
 		// ---------- Header actions: the stock forms and links, moved ----------
 		var actions = el( 'div', 'mt-ih__actions noprint' );
 		var editSlot = el( 'div', 'mt-ih__edit' );
-		var assign = menu( '', 'mt-menu--form' );
-		var status = menu( '', 'mt-menu--form' );
 		var more = menu( 'More', 'mt-menu--list' );
+		var dialogs = window.MTIssueDialogs;
 		var nav = el( 'div', 'mt-ih__nav' );
 
 		var toolbox = box.querySelector( '.widget-toolbox' );
@@ -199,44 +199,40 @@
 		}
 
 		var buttonsCell = table.querySelector( 'tfoot td' );
-		function menuLabel( target, form ) {
-			var submit = form.querySelector( 'input[type="submit"], button' );
-			var label = ( submit ? submit.value || text( submit ) : '' ).replace( /:\s*$/, '' );
-			var summaryNode = target.element.querySelector( 'summary' );
-			summaryNode.removeAttribute( 'aria-label' );
-			summaryNode.insertBefore( document.createTextNode( label ), summaryNode.firstChild );
-			summaryNode.appendChild( icon( 'angle-down' ) );
-		}
-		// Forms whose action gets a mark per view: Edit opens the Edit page's Old form from the Old view (#old);
-		// Close / Reopen hide the issue copy under the status form when opened from the New view (#new)
+		// Forms whose action gets a mark per view: Edit opens the Edit page's Old form from the Old view (#old)
 		var markedForms = [];
+		// The stock Change Status and Assign forms stay in the stock table (Old view); in the New view
+		// their buttons open dialogs (issue_dialogs.js) that send the same forms
+		var stockStatus = null, stockAssign = null;
 		if( buttonsCell ) {
-			var forms = Array.prototype.slice.call( buttonsCell.querySelectorAll( 'form' ) );
-			// Status and assignee are changed on the Edit page; their own buttons stay only for users who cannot edit
-			var canEdit = forms.some( function( form ) {
-				return ( form.getAttribute( 'action' ) || '' ).indexOf( 'bug_update_page.php' ) === 0;
-			} );
-			forms.forEach( function( form ) {
+			Array.prototype.slice.call( buttonsCell.querySelectorAll( 'form' ) ).forEach( function( form ) {
 				var unit = form.closest( '.pull-left' );
 				unit = unit && buttonsCell.contains( unit ) ? unit : form;
 				var action = form.getAttribute( 'action' ) || '';
 				var hasSelect = !!form.querySelector( 'select' );
-				var isAssign = action.indexOf( 'bug_update.php' ) === 0 && hasSelect;
 				var isStatus = action.indexOf( 'bug_change_status_page.php' ) === 0;
 				if( action.indexOf( 'bug_update_page.php' ) === 0 ) {
 					markedForms.push( { form: form, action: action, mark: { old: '#old' } } );
 					track( unit, editSlot );
-				} else if( canEdit && ( isAssign || isStatus && hasSelect ) ) {
-					return; // stays in the stock table: Old view only
-				} else if( isAssign && !used( assign.panel ) ) {
-					menuLabel( assign, form );
-					track( unit, assign.panel );
-				} else if( isStatus && hasSelect && !used( status.panel ) ) {
-					menuLabel( status, form );
-					track( unit, status.panel );
+				} else if( dialogs && action.indexOf( 'bug_update.php' ) === 0 && hasSelect && !stockAssign ) {
+					stockAssign = form;
+				} else if( dialogs && isStatus && hasSelect && !stockStatus ) {
+					stockStatus = form;
 				} else {
-					if( isStatus ) {
-						markedForms.push( { form: form, action: action, mark: { new: '#new' } } ); // Close / Reopen
+					if( dialogs && isStatus ) { // Close / Reopen: the status dialog with that status picked
+						form.addEventListener( 'submit', function( event ) {
+							if( !newView.contains( form ) ) {
+								return; // Old view: the stock status page
+							}
+							event.preventDefault();
+							var submit = form.querySelector( 'input[type="submit"], button' );
+							dialogs.changeStatus( submit, stockStatus, {
+								bugId: form.querySelector( 'input[name="id"]' ).value,
+								status: form.querySelector( 'input[name="new_status"]' ).value,
+								changeType: ( form.querySelector( 'input[name="change_type"]' ) || {} ).value,
+								label: submit ? submit.value || text( submit ) : ''
+							} );
+						} );
 					}
 					track( unit, more.panel ); // Monitor, Stick, Clone, Close / Reopen, Move, Delete, plugins
 				}
@@ -247,11 +243,19 @@
 			} );
 		}
 		actions.appendChild( editSlot );
-		[ assign, status, more ].forEach( function( item ) {
-			if( used( item.panel ) ) {
-				actions.appendChild( item.element );
-			}
-		} );
+		if( stockStatus ) {
+			var statusButton = button( 'Change Status', 'exchange' );
+			statusButton.addEventListener( 'click', function() { dialogs.changeStatus( statusButton, stockStatus ); } );
+			actions.appendChild( statusButton );
+		}
+		if( stockAssign ) {
+			var assignButton = button( 'Assign', 'user-plus' );
+			assignButton.addEventListener( 'click', function() { dialogs.assign( assignButton, stockAssign ); } );
+			actions.appendChild( assignButton );
+		}
+		if( used( more.panel ) ) {
+			actions.appendChild( more.element );
+		}
 		if( used( nav ) ) {
 			actions.appendChild( nav );
 		}

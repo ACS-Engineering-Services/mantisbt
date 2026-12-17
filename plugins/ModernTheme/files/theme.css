@@ -1261,16 +1261,6 @@
 #mt-edit-new .mt-report-fields > tbody > tr[hidden] {
 	display: none;
 }
-/* Status: no colour square, and no gap where it was (an &nbsp; follows it), so it lines up with the other fields */
-#mt-edit-new .fa-status-box {
-	display: none;
-}
-#mt-edit-new td:has(> .fa-status-box) {
-	font-size: 0;
-}
-#mt-edit-new td:has(> .fa-status-box) > .mt-edit-hint {
-	font-size: 12px;
-}
 /* Every field the same height, so text-only cells (Reporter) line up with the dropdowns beside them */
 #mt-edit-new .mt-report-fields--grid > tbody > tr > td:not(.mt-edit-label) {
 	align-items: center;
@@ -1294,11 +1284,6 @@
 }
 .mt-edit-hint[hidden] {
 	display: none;
-}
-/* A custom field that the chosen status makes required */
-#mt-edit-new tr.mt-edit-needed > :first-child::after {
-	color: #dc2626;
-	content: " *";
 }
 /* "+ Add ..." buttons side by side under the description */
 .mt-edit-adds {
@@ -1638,22 +1623,6 @@
 	justify-content: flex-start;
 	padding: 0 10px;
 	text-align: left;
-}
-/* The Assign and Change Status forms: the list first, then the stock button that sends it */
-#mt-issue-new .mt-menu--form .mt-menu__panel form {
-	align-items: stretch;
-	display: flex;
-	flex-direction: column;
-	gap: 8px;
-}
-#mt-issue-new .mt-menu--form .mt-menu__panel select {
-	height: 32px;
-	order: -1;
-	width: 100%;
-}
-#mt-issue-new .mt-menu--form .mt-menu__panel input[type="submit"] {
-	justify-content: center;
-	width: 100%;
 }
 #mt-issue-new .mt-menu__panel .pull-left {
 	float: none;
@@ -2322,4 +2291,140 @@
 	#mt-issue-new .mt-card--feed .mt-card-content__header {
 		flex-wrap: wrap;
 	}
+}
+
+/* ---------- Change Status and Assign dialogs (issue_dialogs.js) ---------- */
+:root .mt-dialog {
+	background: var(--mt-surface);
+	border: 1px solid var(--mt-border);
+	border-radius: var(--mt-radius-lg);
+	box-shadow: 0 20px 50px rgba(0, 0, 0, .25); /* the one raised layer on the page */
+	color: var(--mt-text);
+	max-height: calc(100vh - 32px);
+	max-width: calc(100vw - 24px);
+	padding: 0;
+	width: 520px;
+}
+:root .mt-dialog::backdrop {
+	background: rgba(9, 9, 11, .5);
+}
+:root .mt-dialog__head {
+	align-items: center;
+	border-bottom: 1px solid var(--mt-border);
+	display: flex;
+	justify-content: space-between;
+	padding: 14px 18px;
+}
+:root .mt-dialog__title {
+	color: var(--mt-text-strong);
+	font-size: 16px;
+	font-weight: 600;
+	margin: 0;
+}
+:root .mt-dialog__close {
+	background: transparent;
+	border: 0;
+	border-radius: var(--mt-radius);
+	color: var(--mt-muted);
+	height: 32px;
+	width: 32px;
+}
+:root .mt-dialog__close:hover {
+	background: var(--mt-hover);
+}
+:root .mt-dialog__body {
+	padding: 16px 18px 18px;
+}
+:root .mt-dialog__loading {
+	color: var(--mt-muted);
+	margin: 12px 0 0;
+}
+/* Fields stacked: label over control, full width. The loaded stock form's table reads the same way */
+:root .mt-dialog__field,
+:root .mt-dialog .widget-main tr {
+	display: block;
+	margin-bottom: 14px;
+}
+:root .mt-dialog__field label,
+:root .mt-dialog .widget-main th {
+	color: var(--mt-text-strong);
+	display: block;
+	font-size: 13px;
+	font-weight: 600;
+	margin-bottom: 6px;
+	padding: 0;
+	text-align: left;
+	width: auto;
+}
+:root .mt-dialog .widget-main td {
+	display: block;
+	padding: 0;
+}
+:root .mt-dialog .widget-main tr,
+:root .mt-dialog .widget-main th,
+:root .mt-dialog .widget-main td {
+	background: transparent !important; /* the stock table's stripes and cell colours */
+	border: 0 !important;
+}
+:root .mt-dialog .widget-main table,
+:root .mt-dialog .widget-main tbody {
+	display: block;
+	width: 100%;
+}
+:root .mt-dialog select,
+:root .mt-dialog textarea,
+:root .mt-dialog input[type="text"],
+:root .mt-dialog input[type="number"] {
+	box-sizing: border-box;
+	max-width: 100%;
+	width: 100% !important; /* ACE's .input-sm sets 90px !important */
+}
+:root .mt-dialog select,
+:root .mt-dialog input[type="text"],
+:root .mt-dialog input[type="number"] {
+	height: 34px;
+}
+:root .mt-dialog textarea {
+	min-height: 90px;
+	resize: vertical;
+}
+/* The loaded form's own frame and title: the dialog has them */
+:root .mt-dialog fieldset {
+	border: 0;
+	margin: 0;
+	padding: 0;
+}
+:root .mt-dialog .widget-box,
+:root .mt-dialog .widget-body,
+:root .mt-dialog .widget-main {
+	background: transparent;
+	border: 0;
+	box-shadow: none;
+	margin: 0;
+	padding: 0;
+}
+:root .mt-dialog .widget-header {
+	display: none;
+}
+/* Bootstrap frames the table wrapper on phones */
+:root .mt-dialog .table-responsive {
+	border: 0;
+	margin: 0;
+}
+:root .mt-dialog .required {
+	color: #dc2626;
+}
+:root .mt-dialog__actions {
+	display: flex;
+	gap: 8px;
+	justify-content: flex-end;
+	padding-top: 4px;
+}
+:root .mt-dialog__actions .mt-dialog__submit {
+	background: #2563eb !important;
+	border-color: #2563eb !important;
+	color: #fff !important;
+}
+:root .mt-dialog__actions .mt-dialog__submit:hover {
+	background: #1d4ed8 !important;
 }
