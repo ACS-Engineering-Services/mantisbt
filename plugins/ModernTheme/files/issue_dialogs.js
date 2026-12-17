@@ -218,7 +218,9 @@
 			var ticket = ++loading;
 			var address = url();
 			slot.setAttribute( 'aria-busy', 'true' );
-			slot.replaceChildren( el( 'p', 'mt-dialog__loading', 'Loading…' ) );
+			if( !slot.firstChild ) { // first load; later the old fields stay (faded) until the new ones arrive
+				slot.appendChild( el( 'p', 'mt-dialog__loading', 'Loading…' ) );
+			}
 			fetch( address, { credentials: 'same-origin', cache: 'no-store' } )
 				.then( function( response ) { return response.ok ? response.text() : Promise.reject(); } )
 				.then( function( html ) {
