@@ -6,6 +6,7 @@
  * the note required, offers only resolutions that fit the status, and keeps resolved / closed out while
  * child issues are open: the checks bug_update.php runs on save, sent by ModernTheme.php as #mt-edit-rules.
  * Assign sends the stock assign form, with an optional note.
+ * Every dialog has a header (title, ✕), the fields, and a footer (Cancel, the button that sends).
  *
  *   MTIssueDialogs.changeStatus( opener, stockStatusForm, preset )  preset: { status, changeType, label }
  *   MTIssueDialogs.assign( opener, stockAssignForm )
@@ -113,8 +114,18 @@
 		head.appendChild( heading );
 		head.appendChild( close );
 		var body = el( 'div', 'mt-dialog__body' );
+		// Footer: Cancel and the button that sends the dialog's form (linked by the form="" attribute)
+		var foot = el( 'div', 'mt-dialog__foot' );
+		var cancel = el( 'button', 'btn btn-white btn-round', 'Cancel' );
+		cancel.type = 'button';
+		var submit = el( 'button', 'btn btn-primary btn-round mt-dialog__submit', 'Save' );
+		submit.type = 'submit';
+		submit.disabled = true; // until there is a form to send
+		foot.appendChild( cancel );
+		foot.appendChild( submit );
 		dialog.appendChild( head );
 		dialog.appendChild( body );
+		dialog.appendChild( foot );
 		// Every way out ends here. Escape is handled on "cancel": some Chromium builds never send "close" after it
 		function shut() {
 			if( !dialog.isConnected ) {
@@ -131,6 +142,7 @@
 			}
 		}
 		close.addEventListener( 'click', shut );
+		cancel.addEventListener( 'click', shut );
 		dialog.addEventListener( 'cancel', function( event ) {
 			event.preventDefault();
 			shut();
@@ -138,19 +150,22 @@
 		dialog.addEventListener( 'close', shut );
 		document.body.appendChild( dialog );
 		dialog.showModal();
-		return { dialog: dialog, body: body, heading: heading, shut: shut };
-	}
-
-	// Cancel + the form's own submit button, at the bottom of the form
-	function actions( ui, submit ) {
-		var bar = el( 'div', 'mt-dialog__actions' );
-		var cancel = el( 'button', 'btn btn-white btn-round', 'Cancel' );
-		cancel.type = 'button';
-		cancel.addEventListener( 'click', ui.shut );
-		submit.className = 'btn btn-primary btn-round mt-dialog__submit';
-		bar.appendChild( cancel );
-		bar.appendChild( submit );
-		return bar;
+		return {
+			dialog: dialog, body: body, heading: heading, shut: shut, submit: submit,
+			// The footer button sends this form; the form's own submit buttons go (the footer has one)
+			useForm: function( form, label ) {
+				Array.prototype.forEach.call( form.querySelectorAll( 'input[type="submit"], button[type="submit"]' ), function( node ) {
+					var holder = node.closest( '.widget-toolbox' ) || node.parentNode;
+					node.remove();
+					if( holder !== form && !holder.querySelector( 'input, button, select, textarea' ) ) {
+						holder.remove();
+					}
+				} );
+				submit.setAttribute( 'form', form.id );
+				submit.textContent = label;
+				submit.disabled = false;
+			}
+		};
 	}
 
 	function field( labelText, control, required ) {
@@ -218,6 +233,7 @@
 			var ticket = ++loading;
 			var address = url();
 			slot.setAttribute( 'aria-busy', 'true' );
+			ui.submit.disabled = true;
 			if( !slot.firstChild ) { // first load; later the old fields stay (faded) until the new ones arrive
 				slot.appendChild( el( 'p', 'mt-dialog__loading', 'Loading…' ) );
 			}
@@ -276,14 +292,8 @@
 				}
 			}
 
-			var submit = form.querySelector( 'input[type="submit"], button[type="submit"]' );
-			if( submit ) {
-				var footer = submit.closest( '.widget-toolbox' ) || submit.parentNode;
-				form.appendChild( actions( ui, submit ) );
-				if( footer && !footer.querySelector( 'input, button, select, textarea' ) ) {
-					footer.remove();
-				}
-			}
+			var stockSubmit = form.querySelector( 'input[type="submit"]' );
+			ui.useForm( form, stockSubmit && stockSubmit.value || 'Change status' ); // "Resolve Issue", ...
 			return form;
 		}
 
@@ -297,7 +307,6 @@
 		var ui = shell( 'Assign issue', opener );
 		var form = stockForm.cloneNode( true );
 		var select = form.querySelector( 'select[name="handler_id"]' );
-		var submit = form.querySelector( 'input[type="submit"]' );
 		// Keep the hidden inputs (token, issue id, update type); lay out the rest again
 		toArray( form.childNodes ).forEach( function( node ) {
 			if( !( node.tagName === 'INPUT' && node.type === 'hidden' ) ) {
@@ -305,6 +314,7 @@
 			}
 		} );
 		form.className = 'mt-dialog__form';
+		form.id = 'mt-dialog-assign-form';
 		select.id = 'mt-dialog-handler';
 		select.className = '';
 		var who = field( 'Assign to', select );
@@ -317,8 +327,7 @@
 		note.placeholder = 'Add a note for the new assignee (optional)';
 		form.appendChild( field( 'Note', note ) );
 
-		submit.value = 'Assign';
-		form.appendChild( actions( ui, submit ) );
+		ui.useForm( form, 'Assign' );
 
 		// Mantis sets "assigned" when someone is assigned to an issue below it
 		function update() {
