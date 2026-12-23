@@ -119,8 +119,8 @@
 		var used = columns.filter( function( c ) { return c.label; } );
 		function cell( value ) {
 			value = value === undefined || value === null ? '' : String( value );
-			// a leading = + - @ would run as a formula in a spreadsheet
-			if( /^[=+\-@\t\r]/.test( value ) ) {
+			// a leading = + - @ would run as a formula in a spreadsheet; a lone - and signed numbers can't
+			if( /^[=+\-@\t\r]/.test( value ) && !/^(-|[+-]\d+(\.\d+)?%?)$/.test( value ) ) {
 				value = "'" + value;
 			}
 			return '"' + value.replace( /"/g, '""' ) + '"';

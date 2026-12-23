@@ -44,7 +44,8 @@
 			var label = text( heads[i] );
 			return {
 				key: 'c' + i,
-				label: label,
+				// Time Stats has one header over two columns: the CSV leaves out unlabelled ones
+				label: label || 'Value',
 				// By Date's balance: the table's sort ignores minus signs
 				sortable: label !== '' && !( byDate && i === heads.length - 1 ),
 				wrap: i === 0,
