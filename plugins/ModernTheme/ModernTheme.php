@@ -197,7 +197,7 @@ class ModernThemePlugin extends MantisPlugin {
 			echo '<script defer src="' . plugin_file( 'edit_issue_form.js' ) . '&amp;v=' . $t_version . '"></script>', "\n";
 		}
 
-		if( basename( $_SERVER['SCRIPT_NAME'] ) == 'changelog_page.php' ) {
+		if( in_array( basename( $_SERVER['SCRIPT_NAME'] ), array( 'changelog_page.php', 'roadmap_page.php' ) ) ) {
 			$t_version = filemtime( __DIR__ . '/files/version_pages.js' );
 			echo '<script defer src="' . plugin_file( 'version_pages.js' ) . '&amp;v=' . $t_version . '"></script>', "\n";
 		}

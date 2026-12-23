@@ -2454,7 +2454,7 @@
 	opacity: .6;
 }
 
-/* ---------- Change Log: New view (version_pages.js) ---------- */
+/* ---------- Change Log and Roadmap: New view (version_pages.js) ---------- */
 
 /* :not([hidden]) so the tab that is off stays hidden */
 :root #mt-version-new:not([hidden]) {
@@ -2474,6 +2474,19 @@
 :root .mt-version-description {
 	display: block;
 	margin-top: 4px;
+}
+:root .mt-version-progress {
+	align-items: center;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px 12px;
+	margin-top: 8px;
+}
+:root .mt-version-progress > .progress {
+	flex: 1 1 200px;
+	margin: 0;
+	max-width: 520px;
+	position: relative; /* ACE's percentage label is absolute */
 }
 :root .mt-version-child {
 	display: block;
