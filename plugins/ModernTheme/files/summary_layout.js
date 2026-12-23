@@ -103,7 +103,7 @@
 			onChange: render
 		} );
 		var wrap = C.cardContent( { title: 'Quick view', actions: [ picker.element ], body: grid } );
-		wrap.classList.add( 'mt-view-issues-cards' );
+		wrap.classList.add( 'mt-view-issues-cards', 'mt-summary-quick' );
 
 		function render() {
 			var chosen = picker.chosen();

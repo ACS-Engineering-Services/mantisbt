@@ -94,7 +94,13 @@
 			if( row.level ) {
 				span.className = 'mt-version-child';
 				span.style.paddingLeft = ( 18 * row.level ) + 'px';
-				span.insertBefore( document.createTextNode( '↳ ' ), span.firstChild );
+				// Names the parent: sorting, filtering and paging move the row away from it
+				var marker = element( 'span', 'mt-version-parent', row.parent ? '↳ ' + row.parent : '↳' );
+				if( row.parent ) {
+					marker.title = 'Child of ' + row.parent;
+				}
+				span.insertBefore( document.createTextNode( ' ' ), span.firstChild );
+				span.insertBefore( marker, span.firstChild );
 			}
 			return span;
 		} },
@@ -124,6 +130,15 @@
 	function versionCard( box ) {
 		var C = window.MTComponents;
 		var rows = Array.prototype.map.call( box.querySelectorAll( 'ul.' + PAGE + ' > li' ), parseIssue );
+		// A child's parent is the nearest earlier row with a lower level, in the stock order
+		rows.forEach( function( row, i ) {
+			for( var j = i - 1; row.level && j >= 0; j-- ) {
+				if( rows[j].level < row.level ) {
+					row.parent = rows[j].id;
+					break;
+				}
+			}
+		} );
 		var title = text( box.querySelector( '.widget-title' ) );
 		var table = C.dataTable( {
 			label: title, columns: COLUMNS, rows: rows, pageSize: 10,

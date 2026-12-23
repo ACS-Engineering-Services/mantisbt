@@ -203,6 +203,10 @@ class ModernThemePlugin extends MantisPlugin {
 		}
 
 		if( basename( $_SERVER['SCRIPT_NAME'] ) == 'summary_page.php' ) {
+			# The status-N-bg colours of the Quick view tiles. Core's page does not require this stylesheet,
+			# and require_css() is too late here; the URL is the one html_css() builds
+			html_css_link( helper_url_combine( helper_mantis_url( 'css/status_config.php' ),
+				array( 'cache_key' => helper_generate_cache_key( array( 'user' ) ) ) ) );
 			$t_version = filemtime( __DIR__ . '/files/summary_layout.js' );
 			echo '<script defer src="' . plugin_file( 'summary_layout.js' ) . '&amp;v=' . $t_version . '"></script>', "\n";
 		}
