@@ -1,16 +1,16 @@
 /*
- * Summary: a New view with a Quick view card and the stock tables as data tables in three
- * tabs, and the stock page in an Old view tab. Built from the server-rendered tables, so it
- * holds the same numbers as the stock page.
+ * Summary: a New view with a Quick view card and one data table that "View by" switches between
+ * the stock tables, and the stock page in an Old view tab. Built from the server-rendered
+ * tables, so it holds the same numbers as the stock page.
  */
 ( function() {
 	'use strict';
 
-	// Inner tabs of the New view: panel id, label, stock tables by their position on the page
-	var GROUPS = [
-		[ 'mt-summary-overview', 'Overview', [ 0, 1, 2, 10, 9, 3 ] ],
-		[ 'mt-summary-activity', 'Activity', [ 6, 7, 8, 4 ] ],
-		[ 'mt-summary-people', 'People', [ 5, 11, 12, 13, 14 ] ]
+	// "View by" option groups: label, stock tables by their position on the page
+	var VIEWS = [
+		[ 'Overview', [ 0, 1, 2, 10, 9, 3 ] ],
+		[ 'Activity', [ 6, 7, 8, 4 ] ],
+		[ 'People', [ 5, 11, 12, 13, 14 ] ]
 	];
 	var BY_STATUS = 1, TIME_STATS = 4, BY_DATE = 6;
 
@@ -34,8 +34,8 @@
 		return Array.prototype.slice.call( table.tBodies[0] ? table.tBodies[0].rows : [] );
 	}
 
-	// The New view card of one stock table
-	function tableCard( table, byDate ) {
+	// One stock table as a data table
+	function dataTable( table, byDate ) {
 		var C = window.MTComponents;
 		var heads = table.tHead.rows[0].cells;
 		var trs = bodyRows( table );
@@ -70,12 +70,45 @@
 			return row;
 		} );
 
-		var data = C.dataTable( { label: title, columns: columns, rows: rows, pageSize: 10, plain: rows.length <= 10 } );
-		var card = C.cardContent( { title: title, body: data.element } );
-		card.classList.add( 'mt-summary-card' );
-		if( columns.length > 8 ) {
-			card.classList.add( 'mt-summary-card--wide' );
+		return C.dataTable( {
+			label: title, columns: columns, rows: rows, pageSize: 10,
+			menu: [ { label: 'Download shown rows (CSV)', icon: 'fa-download', csv: 'summary.csv' } ]
+		} ).element;
+	}
+
+	// The table card; "View by" picks which stock table it shows
+	function tableCard( tables ) {
+		var select = document.createElement( 'select' );
+		select.id = 'mt-summary-by';
+		select.className = 'form-control';
+		VIEWS.forEach( function( view ) {
+			var group = document.createElement( 'optgroup' );
+			group.label = view[0];
+			view[1].forEach( function( i ) {
+				group.appendChild( new Option( text( tables[i].tHead.rows[0].cells[0] ), i ) );
+			} );
+			select.appendChild( group );
+		} );
+		var label = document.createElement( 'label' );
+		label.className = 'mt-summary-by';
+		label.textContent = 'View by';
+		label.appendChild( select );
+
+		var card = window.MTComponents.cardContent( { actions: [ label ] } );
+		card.id = 'mt-summary-table';
+		var built = []; // a data table's document listeners are never removed: build each one once
+
+		function show() {
+			var i = Number( select.value );
+			built[i] = built[i] || dataTable( tables[i], i === BY_DATE );
+			card.querySelector( '.mt-card-content__title' ).textContent = select.options[select.selectedIndex].text;
+			var body = card.querySelector( '.mt-card-content__body' );
+			body.textContent = '';
+			body.appendChild( built[i] );
 		}
+
+		select.addEventListener( 'change', show );
+		show();
 		return card;
 	}
 
@@ -136,17 +169,7 @@
 		var quick = quickView( figures( tables ) );
 		var fresh = document.createElement( 'div' );
 		fresh.id = 'mt-summary-new';
-		var groups = C.tabContent( {
-			label: 'Summary groups',
-			tabs: GROUPS.map( function( group ) {
-				var panel = document.createElement( 'div' );
-				panel.id = group[0];
-				panel.className = 'mt-summary-grid';
-				group[2].forEach( function( i ) { panel.appendChild( tableCard( tables[i], i === BY_DATE ) ); } );
-				return { label: group[1], panel: panel };
-			} )
-		} );
-		fresh.appendChild( groups.element );
+		fresh.appendChild( tableCard( tables ) );
 
 		var old = document.createElement( 'div' );
 		old.id = 'mt-summary-old';
@@ -160,7 +183,6 @@
 		} );
 		column.appendChild( quick );
 		column.appendChild( tabs.element );
-		groups.select( 0 );
 		tabs.select( 0 );
 	}
 

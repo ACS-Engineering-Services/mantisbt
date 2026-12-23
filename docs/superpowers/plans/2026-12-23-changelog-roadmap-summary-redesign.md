@@ -20,9 +20,9 @@
 - Body: a `dataTable` with columns ID, Status, Category, Summary, Assigned to.
 - No collapse button: tables page at 10 rows, so cards stay short. Old view keeps it.
 
-**Summary, New view:** the 15 stock tables, each a `cardContent` + `dataTable`, two per row, in three inner `tabContent` tabs:
+**Summary, New view** (changed on 2026-12-23: after seeing the first version, 15 cards in three inner tabs, the user asked for one table with a filter for what it shows): one `cardContent` (`#mt-summary-table`) holding one `dataTable`, chosen with a "View by" select (`#mt-summary-by`) in the card header. Opens on By Project. The card title and option labels are each stock table's first header. The table always has its toolbar and footer, with an Actions menu (CSV of the rows shown). The choice is not stored. Option groups:
 
-| Tab | Stock tables, by position on the page (0-based) |
+| Group | Stock tables, by position on the page (0-based) |
 |---|---|
 | Overview | 0 project, 1 status, 2 severity, 10 priority, 9 resolution, 3 category |
 | Activity | 6 date, 7 most active, 8 longest open, 4 time stats |

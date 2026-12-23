@@ -2524,35 +2524,25 @@
 :root .mt-summary-quick {
 	margin-top: 10px;
 }
-/* :not([hidden]) so the tabs that are off stay hidden */
-:root .mt-summary-grid:not([hidden]) {
-	align-items: start;
-	display: grid;
-	gap: 12px;
-	grid-template-columns: minmax(0, 1fr);
+:root .mt-summary-by {
+	align-items: center;
+	display: flex;
+	font-size: 12px;
+	font-weight: 600;
+	gap: 8px;
+	margin: 0;
+	white-space: nowrap;
 }
-@media (min-width: 992px) {
-	:root .mt-summary-grid:not([hidden]) {
-		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+/* The select takes its own line under the title on a phone */
+@media (max-width: 767px) {
+	:root #mt-summary-table > .mt-card-content__header {
+		flex-wrap: wrap;
 	}
-	:root .mt-summary-card--wide {
-		grid-column: 1 / -1;
+	:root #mt-summary-table .mt-card-content__title {
+		flex-basis: 100%;
 	}
 }
-/* Cards page at 10 rows, so they need no scroll of their own on a short screen */
-:root .mt-summary-card {
-	--mt-dt-height: none;
-}
-/* Seven columns in half a row: tighter cells, and a narrower first column than the data table's default */
-:root .mt-summary-card .mt-data-table .mt-dt-table > tbody > tr > td {
-	padding-left: 8px;
-	padding-right: 8px;
-}
-:root .mt-summary-card .mt-data-table .mt-dt-table > tbody > tr > td.mt-dt-wrap {
+/* A narrower first column than the data table's default, so numbers show beside it on a phone */
+:root #mt-summary-table .mt-data-table .mt-dt-table > tbody > tr > td.mt-dt-wrap {
 	min-width: 120px;
-}
-:root .mt-summary-card .mt-data-table .mt-dt-table > thead > tr > th:not(:has(button)),
-:root .mt-summary-card .mt-data-table .mt-dt-sort {
-	padding-left: 8px;
-	padding-right: 8px;
 }
