@@ -20,11 +20,11 @@
 - One version: the card title is the stock title ("Project - Version"). Above the table: release date, description if any, the Roadmap's progress bar with "x of y issue(s) resolved", and the three stock buttons. No Project and Version columns.
 - The table always has its toolbar and footer, with an Actions menu (CSV). The choice is not stored.
 
-**Summary, New view** (changed on 2026-12-23: after seeing the first version, 15 cards in three inner tabs, the user asked for one table with a filter for what it shows): one `cardContent` (`#mt-summary-table`) holding one `dataTable`, chosen with a "View by" select (`#mt-summary-by`) in the card header. Opens on By Project. The card title and option labels are each stock table's first header. The table always has its toolbar and footer, with an Actions menu (CSV of the rows shown). The choice is not stored. Option groups:
+**Summary, New view** (changed on 2026-12-23: after seeing the first version, 15 cards in three inner tabs, the user asked for one table with a filter for what it shows): one `cardContent` (`#mt-summary-table`) holding one `dataTable`, chosen with a "View by" select (`#mt-summary-by`) in the card header. Opens on "Overview" (added on 2026-12-23 at the user's request): the rows of the eight stock tables that share the open, resolved, closed, total, resolved ratio and ratio columns (0 project, 1 status, 2 severity, 10 priority, 9 resolution, 3 category, 5 developer, 11 reporter), with a "Group" column (the stock table's first header, filterable) and a "Name" column before those six. A table without 7 header cells is left out of it. Every other option is one stock table, titled and labelled with its first header. The table always has its toolbar and footer, with an Actions menu (CSV of the rows shown). The choice is not stored. Option groups:
 
 | Group | Stock tables, by position on the page (0-based) |
 |---|---|
-| Overview | 0 project, 1 status, 2 severity, 10 priority, 9 resolution, 3 category |
+| Issues | 0 project, 1 status, 2 severity, 10 priority, 9 resolution, 3 category |
 | Activity | 6 date, 7 most active, 8 longest open, 4 time stats |
 | People | 5 developer, 11 reporter, 12 reporter effectiveness, 13 reporter by resolution, 14 developer by resolution |
 

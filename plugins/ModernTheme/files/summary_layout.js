@@ -1,17 +1,19 @@
 /*
  * Summary: a New view with a Quick view card and one data table that "View by" switches between
- * the stock tables, and the stock page in an Old view tab. Built from the server-rendered
- * tables, so it holds the same numbers as the stock page.
+ * an overview and the stock tables, and the stock page in an Old view tab. Built from the
+ * server-rendered tables, so it holds the same numbers as the stock page.
  */
 ( function() {
 	'use strict';
 
 	// "View by" option groups: label, stock tables by their position on the page
 	var VIEWS = [
-		[ 'Overview', [ 0, 1, 2, 10, 9, 3 ] ],
+		[ 'Issues', [ 0, 1, 2, 10, 9, 3 ] ],
 		[ 'Activity', [ 6, 7, 8, 4 ] ],
 		[ 'People', [ 5, 11, 12, 13, 14 ] ]
 	];
+	// Stock tables with the same open, resolved, closed, total and ratio columns, for "Overview"
+	var OVERVIEW = [ 0, 1, 2, 10, 9, 3, 5, 11 ];
 	var BY_STATUS = 1, TIME_STATS = 4, BY_DATE = 6;
 
 	var QUICK_CARDS = [
@@ -34,9 +36,8 @@
 		return Array.prototype.slice.call( table.tBodies[0] ? table.tBodies[0].rows : [] );
 	}
 
-	// One stock table as a data table
-	function dataTable( table, byDate ) {
-		var C = window.MTComponents;
+	// Title, data table columns and rows of one stock table
+	function readTable( table, byDate ) {
 		var heads = table.tHead.rows[0].cells;
 		var trs = bodyRows( table );
 		var title = text( heads[0] );
@@ -70,26 +71,51 @@
 			columns.forEach( function( column, i ) { row[column.key] = text( tr.cells[i] ); } );
 			return row;
 		} );
-
-		return C.dataTable( {
-			label: title, columns: columns, rows: rows, pageSize: 10,
-			menu: [ { label: 'Download shown rows (CSV)', icon: 'fa-download', csv: 'summary.csv' } ]
-		} ).element;
+		return { title: title, columns: columns, rows: rows };
 	}
 
-	// The table card; "View by" picks which stock table it shows
+	function dataTable( view ) {
+		return { title: view.title, node: window.MTComponents.dataTable( {
+			label: view.title, columns: view.columns, rows: view.rows, pageSize: 10,
+			menu: [ { label: 'Download shown rows (CSV)', icon: 'fa-download', csv: 'summary.csv' } ]
+		} ).element };
+	}
+
+	// The rows of the OVERVIEW tables together, "Group" telling which table each is from
+	function overview( tables ) {
+		var columns = [ { key: 'group', label: 'Group', filter: true } ];
+		var rows = [];
+		OVERVIEW.forEach( function( i ) {
+			// another number of columns would not line up
+			if( tables[i].tHead.rows[0].cells.length !== 7 ) {
+				return;
+			}
+			var view = readTable( tables[i] );
+			if( columns.length === 1 ) {
+				view.columns[0].label = 'Name';
+				columns = columns.concat( view.columns );
+			}
+			view.rows.forEach( function( row ) {
+				row.group = view.title;
+				rows.push( row );
+			} );
+		} );
+		return { title: 'Overview', columns: columns, rows: rows };
+	}
+
+	// The table card; "View by" picks the overview or one stock table
 	function tableCard( tables ) {
 		function title( i ) {
 			return text( tables[i].tHead.rows[0].cells[0] );
 		}
 		return window.MTComponents.viewCard( {
 			id: 'mt-summary-table', selectId: 'mt-summary-by', label: 'View by',
-			groups: VIEWS.map( function( view ) {
+			groups: [ { options: [ { value: 'overview', label: 'Overview' } ] } ].concat( VIEWS.map( function( view ) {
 				return { label: view[0], options: view[1].map( function( i ) { return { value: i, label: title( i ) }; } ) };
-			} ),
+			} ) ),
 			show: function( value ) {
 				var i = Number( value );
-				return { title: title( i ), node: dataTable( tables[i], i === BY_DATE ) };
+				return dataTable( value === 'overview' ? overview( tables ) : readTable( tables[i], i === BY_DATE ) );
 			}
 		} );
 	}
