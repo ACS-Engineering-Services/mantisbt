@@ -2489,4 +2489,13 @@
 	:root .mt-version-card .mt-card-content__title {
 		flex-basis: 100%;
 	}
+	/* the card's flex-shrink: 0 would keep them on one line, clipped; long names wrap inside the button */
+	:root .mt-version-card .mt-card-content__actions {
+		flex-shrink: 1;
+		min-width: 0;
+	}
+	:root .mt-version-card .mt-card-content__actions > a {
+		overflow-wrap: anywhere;
+		white-space: normal;
+	}
 }

@@ -90,7 +90,7 @@
 - [ ] **Step 4: Load the script.** In `resources()`, for `changelog_page.php`, print a deferred `version_pages.js` tag with the `filemtime` version, like the other pages.
 
 - [ ] **Step 5: Implement `parseIssue( li )`** for the line printed by `custom_function_default_changelog_print_issue()`. The rules that are not obvious:
-  - `level`: non-breaking spaces at the start of the first text node, divided by 36.
+  - `level`: non-breaking spaces at the start of the first text node, divided by 6 (core pads 36 characters of the 6-character string `&#160;`).
   - `status`: title of `:scope > .fa-status-box`. `category`: text of `:scope > .label` without the brackets.
   - `id`: the first `:scope > a[href*="view.php?id="]`.
   - `handler`: only when `li.lastElementChild` matches `a[href*="view_user_page.php"], del`, the text before it ends in `(` and the text after it starts with `)`. Otherwise it is empty.
