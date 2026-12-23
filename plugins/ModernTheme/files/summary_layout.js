@@ -78,38 +78,19 @@
 
 	// The table card; "View by" picks which stock table it shows
 	function tableCard( tables ) {
-		var select = document.createElement( 'select' );
-		select.id = 'mt-summary-by';
-		select.className = 'form-control';
-		VIEWS.forEach( function( view ) {
-			var group = document.createElement( 'optgroup' );
-			group.label = view[0];
-			view[1].forEach( function( i ) {
-				group.appendChild( new Option( text( tables[i].tHead.rows[0].cells[0] ), i ) );
-			} );
-			select.appendChild( group );
-		} );
-		var label = document.createElement( 'label' );
-		label.className = 'mt-summary-by';
-		label.textContent = 'View by';
-		label.appendChild( select );
-
-		var card = window.MTComponents.cardContent( { actions: [ label ] } );
-		card.id = 'mt-summary-table';
-		var built = []; // a data table's document listeners are never removed: build each one once
-
-		function show() {
-			var i = Number( select.value );
-			built[i] = built[i] || dataTable( tables[i], i === BY_DATE );
-			card.querySelector( '.mt-card-content__title' ).textContent = select.options[select.selectedIndex].text;
-			var body = card.querySelector( '.mt-card-content__body' );
-			body.textContent = '';
-			body.appendChild( built[i] );
+		function title( i ) {
+			return text( tables[i].tHead.rows[0].cells[0] );
 		}
-
-		select.addEventListener( 'change', show );
-		show();
-		return card;
+		return window.MTComponents.viewCard( {
+			id: 'mt-summary-table', selectId: 'mt-summary-by', label: 'View by',
+			groups: VIEWS.map( function( view ) {
+				return { label: view[0], options: view[1].map( function( i ) { return { value: i, label: title( i ) }; } ) };
+			} ),
+			show: function( value ) {
+				var i = Number( value );
+				return { title: title( i ), node: dataTable( tables[i], i === BY_DATE ) };
+			}
+		} );
 	}
 
 	// Totals for the Quick view: the status table's columns added up, and the time stats
@@ -160,7 +141,7 @@
 		var main = document.querySelector( '.col-md-12 .widget-main.no-padding' );
 		var column = main && main.closest( '.col-md-12' );
 		var tables = column ? column.querySelectorAll( 'table' ) : [];
-		if( tables.length !== 15 || !C || !C.dataTable || !C.cardContent || !C.tabContent
+		if( tables.length !== 15 || !C || !C.dataTable || !C.cardContent || !C.viewCard || !C.tabContent
 				|| !C.dashboardCard || !C.dashboardGrid || !C.cardPicker ) {
 			return;
 		}

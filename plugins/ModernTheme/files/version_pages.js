@@ -1,7 +1,8 @@
 /*
- * Change Log and Roadmap: a New view with a Quick view card and one data table per version,
- * and the stock page in an Old view tab. Built from the server-rendered version boxes, so it
- * holds the same issues as the stock list. Both pages print the same markup.
+ * Change Log and Roadmap: a New view with a Quick view card and one data table that "Version"
+ * switches between all versions and each one, and the stock page in an Old view tab. Built from
+ * the server-rendered version boxes, so it holds the same issues as the stock list. Both pages
+ * print the same markup.
  */
 ( function() {
 	'use strict';
@@ -80,6 +81,7 @@
 		};
 	}
 
+	// Columns of one version; "All versions" adds Project and Version after ID
 	var COLUMNS = [
 		{ key: 'id', label: 'ID', render: function( row ) { return copy( [ row.nodes.id ] ); } },
 		{ key: 'status', label: 'Status', filter: true, render: function( row ) {
@@ -126,12 +128,18 @@
 		return wrap;
 	}
 
-	// The New view card of one stock version box
-	function versionCard( box ) {
-		var C = window.MTComponents;
+	// One stock version box: its names and issues
+	function readVersion( box ) {
 		var rows = Array.prototype.map.call( box.querySelectorAll( 'ul.' + PAGE + ' > li' ), parseIssue );
-		// A child's parent is the nearest earlier row with a lower level, in the stock order
+		// The stock title is "Project - Version", both links
+		var title = text( box.querySelector( '.widget-title' ) );
+		var links = box.querySelectorAll( '.widget-title a' );
+		var project = links.length > 1 ? text( links[0] ) : '';
+		var name = links.length > 1 ? text( links[1] ) : title;
 		rows.forEach( function( row, i ) {
+			row.project = project;
+			row.version = name;
+			// A child's parent is the nearest earlier row with a lower level, in the stock order
 			for( var j = i - 1; row.level && j >= 0; j-- ) {
 				if( rows[j].level < row.level ) {
 					row.parent = rows[j].id;
@@ -139,18 +147,19 @@
 				}
 			}
 		} );
-		var title = text( box.querySelector( '.widget-title' ) );
-		var table = C.dataTable( {
-			label: title, columns: COLUMNS, rows: rows, pageSize: 10,
-			plain: rows.length <= 10,
-			menu: rows.length > 10 ? [ { label: 'Download shown rows (CSV)', icon: 'fa-download', csv: PAGE + '.csv' } ] : null
-		} );
-		var buttons = Array.prototype.map.call( box.querySelectorAll( '.widget-toolbox .btn-toolbar a' ), function( link ) {
-			return link.cloneNode( true );
-		} );
-		var card = C.cardContent( { title: title, actions: buttons, body: table.element } );
-		card.classList.add( 'mt-version-card' );
+		return { box: box, title: title, project: project, name: name, rows: rows };
+	}
 
+	function table( label, columns, rows ) {
+		return window.MTComponents.dataTable( {
+			label: label, columns: columns, rows: rows, pageSize: 10,
+			menu: [ { label: 'Download shown rows (CSV)', icon: 'fa-download', csv: PAGE + '.csv' } ]
+		} ).element;
+	}
+
+	// One version: its date, description, progress and stock buttons above its table
+	function versionView( version ) {
+		var box = version.box;
 		var meta = element( 'div', 'mt-version-meta' );
 		var date = box.querySelector( '.widget-toolbox > .pull-left' ); // empty when dates are turned off
 		if( text( date ) ) {
@@ -162,14 +171,48 @@
 			block.className = 'mt-version-description';
 			meta.appendChild( block );
 		}
-		var done = progress( box, title ); // the Change Log has none
+		var done = progress( box, version.title ); // the Change Log has none
 		if( done ) {
 			meta.appendChild( done );
 		}
-		if( meta.firstChild ) {
-			table.element.parentNode.insertBefore( meta, table.element );
+		var buttons = copy( Array.prototype.slice.call( box.querySelectorAll( '.widget-toolbox .btn-toolbar a' ) ) );
+		buttons.className = 'mt-version-actions';
+		meta.appendChild( buttons );
+
+		var node = element( 'div', '' );
+		node.appendChild( meta );
+		node.appendChild( table( version.title, COLUMNS, version.rows ) );
+		return { title: version.title, node: node };
+	}
+
+	// Every version's issues in one table, in the stock order
+	function allView( versions, rows ) {
+		var names = [ { key: 'version', label: 'Version', filter: true } ];
+		if( unique( versions, 'project' ).length > 1 ) {
+			names.unshift( { key: 'project', label: 'Project', filter: true } );
 		}
-		return { element: card, rows: rows };
+		var columns = COLUMNS.slice( 0, 1 ).concat( names, COLUMNS.slice( 1 ) );
+		return { title: 'All versions', node: table( 'All versions', columns, rows ) };
+	}
+
+	// The table card; "Version" picks all versions or one, grouped by project
+	function versionsCard( versions, rows ) {
+		var groups = [];
+		if( versions.length > 1 ) {
+			groups.push( { options: [ { value: 'all', label: 'All versions' } ] } );
+		}
+		versions.forEach( function( version, i ) {
+			if( !i || versions[i - 1].project !== version.project ) {
+				groups.push( { label: version.project, options: [] } );
+			}
+			groups[groups.length - 1].options.push( { value: i, label: version.name } );
+		} );
+		return window.MTComponents.viewCard( {
+			id: 'mt-version-table', selectId: 'mt-version-by', label: 'Version', groups: groups,
+			show: function( value ) {
+				return value === 'all' ? allView( versions, rows ) : versionView( versions[value] );
+			}
+		} );
 	}
 
 	// cards: dashboardCard options
@@ -219,19 +262,20 @@
 		var C = window.MTComponents;
 		var found = document.querySelector( BOXES ) || document.querySelector( 'p.lead' );
 		var column = found && found.closest( '.col-md-12' );
-		if( !column || !C || !C.dataTable || !C.cardContent || !C.tabContent || !C.dashboardCard || !C.dashboardGrid ) {
+		if( !column || !C || !C.dataTable || !C.cardContent || !C.viewCard || !C.tabContent
+				|| !C.dashboardCard || !C.dashboardGrid ) {
 			return;
 		}
 
 		// Build the New view first: it reads the stock markup
 		var fresh = element( 'div', '' );
 		fresh.id = 'mt-version-new';
-		var versions = Array.prototype.map.call( column.querySelectorAll( BOXES ), versionCard );
-		versions.forEach( function( version ) { fresh.appendChild( version.element ); } );
+		var versions = Array.prototype.map.call( column.querySelectorAll( BOXES ), readVersion );
+		var rows = [].concat.apply( [], versions.map( function( version ) { return version.rows; } ) );
 		var projects = column.querySelectorAll( '.page-header' ).length;
-		if( !versions.length ) {
-			fresh.appendChild( C.cardContent( { body: element( 'p', 'mt-tab-empty', text( column.querySelector( 'p.lead' ) ) ) } ) );
-		}
+		fresh.appendChild( versions.length
+			? versionsCard( versions, rows )
+			: C.cardContent( { body: element( 'p', 'mt-tab-empty', text( column.querySelector( 'p.lead' ) ) ) } ) );
 
 		var old = document.createElement( 'div' );
 		old.id = 'mt-version-old';
@@ -240,7 +284,6 @@
 		}
 
 		if( versions.length ) {
-			var rows = [].concat.apply( [], versions.map( function( version ) { return version.rows; } ) );
 			column.appendChild( quickView( PAGE === 'roadmap'
 				? roadmapCards( versions.length, rows )
 				: changelogCards( versions.length, rows, projects ) ) );

@@ -21,12 +21,6 @@
 	flex: 1 1 auto;
 }
 
-/* plain: true, for short tables */
-.mt-dt-plain > .mt-dt-toolbar,
-.mt-dt-plain > .mt-dt-footer {
-	display: none;
-}
-
 /* Toolbar: search left, Filter right */
 .mt-dt-toolbar {
 	align-items: center;

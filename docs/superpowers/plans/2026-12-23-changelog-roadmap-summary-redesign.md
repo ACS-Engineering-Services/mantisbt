@@ -14,11 +14,11 @@
 
 **All three pages:** `tabContent` with **New view** (tab 0, opens first) and **Old view** (the stock page). Above the tabs, a "Quick view" card: `cardContent` holding a `dashboardGrid` of `dashboardCard`s.
 
-**Change Log / Roadmap, New view:** one `cardContent` per version, in stock order.
-- Title: the stock title ("Project - Version"). Actions: the three stock buttons (View Issues, version, project).
-- Under the header: release date, then the version description if there is one. Roadmap adds the progress bar and "x of y issue(s) resolved".
-- Body: a `dataTable` with columns ID, Status, Category, Summary, Assigned to.
-- No collapse button: tables page at 10 rows, so cards stay short. Old view keeps it.
+**Change Log / Roadmap, New view** (changed on 2026-12-23: the user asked for these two pages to work like Summary, one table with a second filter): one `viewCard` (`#mt-version-table`) with a "Version" select (`#mt-version-by`) in the card header.
+- Options: "All versions" first, then one group per project with its versions in stock order. With only one version on the page, "All versions" is left out.
+- All versions: every issue in stock order, with columns ID, Project (only with more than one project), Version, Status, Category, Summary, Assigned to. Project, Version, Status and Category can be filtered.
+- One version: the card title is the stock title ("Project - Version"). Above the table: release date, description if any, the Roadmap's progress bar with "x of y issue(s) resolved", and the three stock buttons. No Project and Version columns.
+- The table always has its toolbar and footer, with an Actions menu (CSV). The choice is not stored.
 
 **Summary, New view** (changed on 2026-12-23: after seeing the first version, 15 cards in three inner tabs, the user asked for one table with a filter for what it shows): one `cardContent` (`#mt-summary-table`) holding one `dataTable`, chosen with a "View by" select (`#mt-summary-by`) in the card header. Opens on By Project. The card title and option labels are each stock table's first header. The table always has its toolbar and footer, with an Actions menu (CSV of the rows shown). The choice is not stored. Option groups:
 

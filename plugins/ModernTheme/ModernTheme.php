@@ -148,7 +148,7 @@ class ModernThemePlugin extends MantisPlugin {
 			. ' --mt-brand-logo: url("' . plugin_file( 'brand_logo.png' ) . '"); }</style>', "\n";
 
 		# Reusable components, one folder each under files/components/
-		foreach( array( 'dashboard_card', 'card_content', 'tab_content', 'data_table', 'toast' ) as $t_component ) {
+		foreach( array( 'dashboard_card', 'card_content', 'view_card', 'tab_content', 'data_table', 'toast' ) as $t_component ) {
 			$t_base = 'components/' . $t_component . '/' . $t_component;
 			$t_version = filemtime( __DIR__ . '/files/' . $t_base . '.css' );
 			echo '<link rel="stylesheet" href="' . plugin_file( $t_base . '.css' ) . '&amp;v=' . $t_version . '" />', "\n";

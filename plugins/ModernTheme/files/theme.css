@@ -2456,20 +2456,8 @@
 
 /* ---------- Change Log and Roadmap: New view (version_pages.js) ---------- */
 
-/* :not([hidden]) so the tab that is off stays hidden */
-:root #mt-version-new:not([hidden]) {
-	display: flex;
-	flex-direction: column;
-	gap: 12px;
-}
-/* No scroll of its own, like Summary: a wheel or swipe would get caught in each card */
-:root .mt-version-card {
-	--mt-dt-height: none;
-	flex-shrink: 0;
-}
 :root .mt-version-meta {
 	color: var(--mt-muted);
-	flex-shrink: 0;
 	overflow-wrap: anywhere;
 	padding: 10px 14px;
 }
@@ -2496,26 +2484,19 @@
 :root .mt-version-parent {
 	color: var(--mt-muted);
 }
-:root .mt-version-card .mt-dt-icon-text > .fa {
+:root #mt-version-table .mt-dt-icon-text > .fa {
 	margin-right: 6px;
 }
-@media (max-width: 767px) {
-	:root .mt-version-card > .mt-card-content__header,
-	:root .mt-version-card .mt-card-content__actions {
-		flex-wrap: wrap;
-	}
-	:root .mt-version-card .mt-card-content__title {
-		flex-basis: 100%;
-	}
-	/* the card's flex-shrink: 0 would keep them on one line, clipped; long names wrap inside the button */
-	:root .mt-version-card .mt-card-content__actions {
-		flex-shrink: 1;
-		min-width: 0;
-	}
-	:root .mt-version-card .mt-card-content__actions > a {
-		overflow-wrap: anywhere;
-		white-space: normal;
-	}
+:root .mt-version-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin-top: 8px;
+}
+/* long version names wrap inside the button */
+:root .mt-version-actions > a {
+	overflow-wrap: anywhere;
+	white-space: normal;
 }
 
 /* ---------- Summary: New view (summary_layout.js) ---------- */
@@ -2523,24 +2504,6 @@
 /* The stock spacer under the Summary menu moved into Old view */
 :root .mt-summary-quick {
 	margin-top: 10px;
-}
-:root .mt-summary-by {
-	align-items: center;
-	display: flex;
-	font-size: 12px;
-	font-weight: 600;
-	gap: 8px;
-	margin: 0;
-	white-space: nowrap;
-}
-/* The select takes its own line under the title on a phone */
-@media (max-width: 767px) {
-	:root #mt-summary-table > .mt-card-content__header {
-		flex-wrap: wrap;
-	}
-	:root #mt-summary-table .mt-card-content__title {
-		flex-basis: 100%;
-	}
 }
 /* A narrower first column than the data table's default, so numbers show beside it on a phone */
 :root #mt-summary-table .mt-data-table .mt-dt-table > tbody > tr > td.mt-dt-wrap {
