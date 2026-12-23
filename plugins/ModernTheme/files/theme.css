@@ -2453,3 +2453,40 @@
 	cursor: default;
 	opacity: .6;
 }
+
+/* ---------- Change Log: New view (version_pages.js) ---------- */
+
+/* :not([hidden]) so the tab that is off stays hidden */
+:root #mt-version-new:not([hidden]) {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+:root .mt-version-card {
+	flex-shrink: 0;
+}
+:root .mt-version-meta {
+	color: var(--mt-muted);
+	flex-shrink: 0;
+	overflow-wrap: anywhere;
+	padding: 10px 14px;
+}
+:root .mt-version-description {
+	display: block;
+	margin-top: 4px;
+}
+:root .mt-version-child {
+	display: block;
+}
+:root .mt-version-card .mt-dt-icon-text > .fa {
+	margin-right: 6px;
+}
+@media (max-width: 767px) {
+	:root .mt-version-card > .mt-card-content__header,
+	:root .mt-version-card .mt-card-content__actions {
+		flex-wrap: wrap;
+	}
+	:root .mt-version-card .mt-card-content__title {
+		flex-basis: 100%;
+	}
+}

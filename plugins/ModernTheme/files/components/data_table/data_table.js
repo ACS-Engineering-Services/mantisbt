@@ -28,7 +28,8 @@
  *           { label: 'Something', run: function( rows ) {} }
  *       ],                                        // csv and run get the rows that match the
  *                                                 // search and filters, in sort order, all pages
- *       rowLabel: function( row ) { return 'Issue ' + row.id; }   // optional: names a row's checkbox
+ *       rowLabel: function( row ) { return 'Issue ' + row.id; },  // optional: names a row's checkbox
+ *       plain: true                               // optional: no toolbar or footer; headers still sort
  *   } );
  *   container.appendChild( table.element );
  *
@@ -348,6 +349,9 @@
 		// Table
 		var scroll = el( 'div', 'mt-dt-scroll' );
 		var table = el( 'table', 'table table-hover mt-dt-table' );
+		if( options.plain ) {
+			element.classList.add( 'mt-dt-plain' );
+		}
 		if( options.label ) {
 			table.setAttribute( 'aria-label', options.label );
 		}
