@@ -1,0 +1,33 @@
+/* View card component, see view_card.js for usage */
+
+.mt-view-by {
+	align-items: center;
+	display: flex;
+	font-size: 12px;
+	font-weight: 600;
+	gap: 8px;
+	margin: 0;
+	min-width: 0;
+	white-space: nowrap;
+}
+/* A long option must not push the select, or the title, out of the card */
+.mt-view-by > select {
+	max-width: 360px;
+	min-width: 0;
+}
+.mt-view-card .mt-card-content__title {
+	overflow-wrap: anywhere;
+}
+.mt-view-card .mt-card-content__actions {
+	flex-shrink: 1;
+	min-width: 0;
+}
+/* The select takes its own line under the title on a phone */
+@media (max-width: 767px) {
+	.mt-view-card > .mt-card-content__header {
+		flex-wrap: wrap;
+	}
+	.mt-view-card .mt-card-content__title {
+		flex-basis: 100%;
+	}
+}

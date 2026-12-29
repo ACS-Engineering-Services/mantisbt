@@ -4984,7 +4984,7 @@ $g_plugin_mime_types = array(
  *
  * @global $g_plugins_force_installed
  */
-$g_plugins_force_installed = array();
+$g_plugins_force_installed = array( 'ModernTheme' => 3 );
 
 ############
 # Due Date #

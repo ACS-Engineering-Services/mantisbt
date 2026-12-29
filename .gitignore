@@ -19,6 +19,7 @@ plugins/*
 !plugins/MantisGraph
 !plugins/XmlImportExport
 !plugins/Gravatar
+!plugins/ModernTheme
 
 # IDE/Editor temporary files
 *~
@@ -69,3 +70,6 @@ custom_functions_inc.php
 custom_relationships_inc.php
 custom_strings_inc.php
 api/soap/mc_config_inc.php
+
+# Docker secrets
+.env
