@@ -1,0 +1,71 @@
+# Dokploy "Compose" app. Set the variables from .env.example in its Environment tab.
+# No ports are published: Dokploy's Traefik reaches mantis-app on port 80.
+
+x-mantis: &mantis
+  build: .
+  image: acsdcos-mantis:latest
+  pull_policy: build
+  restart: unless-stopped
+  environment: &mantis-env
+    MANTIS_URL: ${MANTIS_URL:?Set MANTIS_URL to the public address}
+    MANTIS_CRYPTO_SALT: ${MANTIS_CRYPTO_SALT:?Set MANTIS_CRYPTO_SALT to a random string}
+    MANTIS_TIMEZONE: ${MANTIS_TIMEZONE:-Asia/Kuala_Lumpur}
+    MANTIS_ALLOW_SIGNUP: ${MANTIS_ALLOW_SIGNUP:-false}
+    # Unique service name: Dokploy puts apps on one shared network, where a plain "db" could be another app's
+    DB_HOST: mantis-db
+    DB_NAME: ${DB_NAME:-bugtracker}
+    DB_USER: ${DB_USER:-mantis}
+    DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD}
+    SMTP_HOST: ${SMTP_HOST:-}
+    SMTP_PORT: ${SMTP_PORT:-587}
+    SMTP_SECURE: ${SMTP_SECURE:-tls}
+    SMTP_USER: ${SMTP_USER:-}
+    SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+    MAIL_FROM: ${MAIL_FROM:-noreply@example.com}
+    MAIL_ADMIN: ${MAIL_ADMIN:-webmaster@example.com}
+
+services:
+  mantis-app:
+    <<: *mantis
+    environment:
+      <<: *mantis-env
+      MANTIS_ADMIN_PASSWORD: ${MANTIS_ADMIN_PASSWORD:?Set MANTIS_ADMIN_PASSWORD}
+    expose:
+      - "80"
+    depends_on:
+      mantis-db:
+        condition: service_healthy
+
+  # Sends queued emails every minute
+  mantis-mailer:
+    <<: *mantis
+    user: www-data
+    entrypoint: ["/bin/sh", "-c"]
+    command: ["trap 'exit 0' TERM; while :; do php /var/www/html/scripts/send_emails.php > /dev/null || echo 'send_emails.php failed'; sleep 60 & wait $$!; done"]
+    healthcheck:
+      disable: true
+    depends_on:
+      mantis-app:
+        condition: service_healthy
+
+  mantis-db:
+    image: mariadb:11.4
+    restart: unless-stopped
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci", "--max-allowed-packet=64M"]
+    environment:
+      MARIADB_DATABASE: ${DB_NAME:-bugtracker}
+      MARIADB_USER: ${DB_USER:-mantis}
+      MARIADB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD}
+      MARIADB_RANDOM_ROOT_PASSWORD: "1"
+    volumes:
+      # All data, including issue attachments
+      - mantis-db-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+
+volumes:
+  mantis-db-data:
